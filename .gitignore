@@ -1,0 +1,28 @@
+# Dependencies
+diagram-viewer/node_modules/
+
+# Build output
+diagram-viewer/dist/
+
+# Logs & caches
+*.log
+npm-debug.log*
+.npm/
+.cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# TypeScript incremental
+*.tsbuildinfo
