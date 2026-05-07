@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 const ZOOM_STORAGE_KEY = "jcs-diagram-zoom";
-const ZOOM_LEVELS = [0.85, 1, 1.25, 1.5, 1.75, 2] as const;
+const ZOOM_LEVELS = [0.85, 1, 1.25, 1.5, 1.75, 2, 2.25] as const;
 
 type ZoomLevel = (typeof ZOOM_LEVELS)[number];
 
@@ -17,8 +17,7 @@ function nearestZoomLevel(z: number): ZoomLevel {
 let initialized = false;
 
 /**
- * Stock Mermaid configuration — no custom themeVariables or diagram overrides,
- * so SVG output matches the reference renderer (e.g. Mermaid Live) for a given theme.
+ * Global defaults only — each diagram can override via %%{init: ...}%% in the source.
  */
 function ensureMermaid() {
   if (initialized) return;
@@ -49,6 +48,11 @@ function shadowDisplayMarkup(rawSvg: string): string {
     max-width: 100% !important;
     height: auto !important;
   }
+  /* Edge labels + foreignObject text: improve contrast vs thin default strokes */
+  svg .edgeLabel,
+  svg .edgeLabel p {
+    font-weight: 500;
+  }
 </style>
 ${rawSvg}`;
 }
@@ -66,11 +70,11 @@ type Props = {
 function readStoredZoom(): ZoomLevel {
   try {
     const n = Number(localStorage.getItem(ZOOM_STORAGE_KEY));
-    if (Number.isFinite(n) && n >= 0.75 && n <= 2.25) return nearestZoomLevel(n);
+    if (Number.isFinite(n) && n >= 0.75 && n <= 2.35) return nearestZoomLevel(n);
   } catch {
     /* ignore */
   }
-  return 1.25;
+  return 1.5;
 }
 
 export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename }: Props) {

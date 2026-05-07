@@ -84,9 +84,31 @@ body {
 }
 
 .shell {
-  display: grid;
-  grid-template-columns: minmax(260px, 320px) 1fr;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
   min-height: 100vh;
+}
+
+/* Rail holds the nav + the edge tab; collapses to 0 width so main grows */
+.sidebar-rail {
+  position: relative;
+  flex: 0 0 min(320px, 100%);
+  max-width: 320px;
+  min-height: 0;
+  transition:
+    flex-basis 0.3s ease,
+    max-width 0.3s ease,
+    width 0.3s ease;
+}
+
+.shell--sidebar-collapsed .sidebar-rail {
+  flex-basis: 0;
+  flex-grow: 0;
+  max-width: 0;
+  width: 0;
+  min-width: 0;
+  overflow: visible; /* allow tab to sit outside */
 }
 
 .sidebar {
@@ -96,6 +118,80 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  width: 100%;
+  min-width: min(320px, 100vw);
+  height: 100%;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.shell--sidebar-collapsed .sidebar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+}
+
+/* Tab: sits on the seam; when collapsed, fixed to the left edge */
+.sidebar-toggle-tab {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  min-width: 1.75rem;
+  min-height: 3.5rem;
+  padding: 0 0.15rem;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.35);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    right 0.3s ease,
+    transform 0.3s ease;
+}
+
+.sidebar-toggle-tab:hover {
+  background: var(--bg-elevated);
+  border-color: rgba(45, 212, 191, 0.4);
+  color: var(--accent);
+}
+
+.sidebar-toggle-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sidebar-toggle-tab__icon {
+  font-size: 0.75rem;
+  font-weight: 700;
+  user-select: none;
+}
+
+.shell--sidebar-collapsed .sidebar-toggle-tab {
+  position: fixed;
+  left: 0;
+  right: auto;
+  top: 50%;
+  transform: translate(0, -50%);
+  border-left: 1px solid var(--border);
+  border-radius: 0 10px 10px 0;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
 }
 
 .sidebar__brand {
@@ -196,6 +292,8 @@ body {
 }
 
 .main {
+  flex: 1 1 0;
+  min-width: 0;
   overflow: auto;
   max-height: 100vh;
   background: radial-gradient(ellipse 120% 80% at 50% -20%, rgba(45, 212, 191, 0.06), transparent 50%),
@@ -434,20 +532,20 @@ body {
 /* Horizontal + vertical scroll for large diagrams at high zoom */
 .diagram__viewport {
   overflow: auto;
-  padding: 1rem 1rem 1.25rem;
-  min-height: 14rem;
-  max-height: min(85vh, 1200px);
+  padding: 1.25rem 1.25rem 1.5rem;
+  min-height: min(50vh, 28rem);
+  max-height: min(90vh, 1400px);
   -webkit-overflow-scrolling: touch;
 }
 
 /*
  * CSS zoom scales layout + text together (Chrome, Safari, Edge; Firefox 126+).
- * Uses --diagram-zoom from the parent figure (default 1.25 via readStoredZoom).
+ * Default 1.5 via React state improves readability for dense ecosystem diagrams.
  */
 .diagram__zoom-target {
   width: 100%;
   box-sizing: border-box;
-  zoom: var(--diagram-zoom, 1.25);
+  zoom: var(--diagram-zoom, 1.5);
 }
 
 .architecture {
@@ -670,13 +768,56 @@ body {
 
 @media (max-width: 880px) {
   .shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
+    flex-direction: column;
+  }
+
+  .sidebar-rail {
+    flex: 0 0 auto;
+    max-width: none;
+    width: 100%;
+  }
+
+  .shell--sidebar-collapsed .sidebar-rail {
+    flex-basis: 0;
+    max-height: 0;
+    width: 100%;
+    max-width: none;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .shell--sidebar-collapsed .sidebar {
+    min-height: 0;
   }
 
   .sidebar {
     border-right: none;
     border-bottom: 1px solid var(--border);
+  }
+
+  .shell--sidebar-collapsed .sidebar {
+    border-bottom: none;
+  }
+
+  .sidebar-toggle-tab {
+    top: 0.65rem;
+    right: 0.65rem;
+    left: auto;
+    transform: none;
+    min-height: 2.75rem;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .shell--sidebar-collapsed .sidebar-toggle-tab {
+    position: fixed;
+    top: 4.5rem;
+    left: 0.75rem;
+    right: auto;
+    z-index: 40;
   }
 
   .sidebar__nav {

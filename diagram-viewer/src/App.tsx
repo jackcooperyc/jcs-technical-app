@@ -1,4 +1,4 @@
-import { Children, isValidElement, useRef, useState } from "react";
+import { Children, isValidElement, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
@@ -87,10 +87,32 @@ const markdownComponents: Components = {
   },
 };
 
+const SIDEBAR_STORAGE_KEY = "jcs-sidebar-open";
+
+function readSidebarOpen(): boolean {
+  try {
+    const v = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (v === "0") return false;
+    if (v === "1") return true;
+  } catch {
+    /* ignore */
+  }
+  return true;
+}
+
 export default function App() {
   const [activeId, setActiveId] = useState(DOCS[0].id);
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const mainRef = useRef<HTMLElement>(null);
   const doc = DOCS.find((d) => d.id === activeId) ?? DOCS[0];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarOpen ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  }, [sidebarOpen]);
 
   const focusMain = () => {
     window.requestAnimationFrame(() => mainRef.current?.focus());
@@ -108,46 +130,73 @@ export default function App() {
       >
         Skip to main content
       </a>
-      <div className="shell">
-        <aside className="sidebar" aria-label="Site">
-          <div className="sidebar__brand">
-            <span className="sidebar__logo" aria-hidden="true">
-              JCS
-            </span>
-            <div>
-              <h1>Ecosystem viewer</h1>
-              <p>Markdown + Mermaid on localhost</p>
+      <div
+        className={
+          sidebarOpen ? "shell" : "shell shell--sidebar-collapsed"
+        }
+      >
+        <div className="sidebar-rail">
+          <aside
+            id="site-sidebar"
+            className="sidebar"
+            aria-label="Site navigation"
+            {...(!sidebarOpen ? { "aria-hidden": true } : {})}
+            {...(!sidebarOpen ? { inert: true as const } : {})}
+          >
+            <div className="sidebar__brand">
+              <span className="sidebar__logo" aria-hidden="true">
+                JCS
+              </span>
+              <div>
+                <h1>Ecosystem viewer</h1>
+                <p>Markdown + Mermaid on localhost</p>
+              </div>
             </div>
-          </div>
-          <nav className="sidebar__nav" aria-label="Documents and diagrams">
-            {DOCS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                className={`sidebar__link ${d.id === activeId ? "sidebar__link--active" : ""}`}
-                aria-current={d.id === activeId ? "page" : undefined}
-                onClick={() => setActiveId(d.id)}
-              >
-                <span className="sidebar__link-title">{d.title}</span>
-                <span className="sidebar__link-desc">{d.description}</span>
-              </button>
-            ))}
-          </nav>
-          <footer className="sidebar__footer">
-            {doc.kind === "architecture" ? (
-              <>
-                Architecture view: use <strong>tabs</strong> or <strong>arrow keys</strong> on the tab strip;
-                open <strong>text outlines</strong> for non-visual access. Diagram <strong>Size</strong> (− / +
-                or %) is saved in this browser.
-              </>
-            ) : (
-              <>
-                Diagrams in markdown use <strong>Size</strong> (− / + or %) to scale (saved in this browser).
-                Copy/Download exports the original Mermaid SVG. Refresh after editing <code>.md</code> files.
-              </>
-            )}
-          </footer>
-        </aside>
+            <nav className="sidebar__nav" aria-label="Documents and diagrams">
+              {DOCS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className={`sidebar__link ${d.id === activeId ? "sidebar__link--active" : ""}`}
+                  aria-current={d.id === activeId ? "page" : undefined}
+                  onClick={() => setActiveId(d.id)}
+                >
+                  <span className="sidebar__link-title">{d.title}</span>
+                  <span className="sidebar__link-desc">{d.description}</span>
+                </button>
+              ))}
+            </nav>
+            <footer className="sidebar__footer">
+              {doc.kind === "architecture" ? (
+                <>
+                  Architecture view: use <strong>tabs</strong> or <strong>arrow keys</strong> on the tab strip;
+                  open <strong>text outlines</strong> for non-visual access. Diagram <strong>Size</strong> (− / +
+                  or %) is saved in this browser.
+                </>
+              ) : (
+                <>
+                  Diagrams in markdown use <strong>Size</strong> (− / + or %) to scale (saved in this browser).
+                  Copy/Download exports the original Mermaid SVG. Refresh after editing <code>.md</code> files.
+                </>
+              )}
+            </footer>
+          </aside>
+          <button
+            type="button"
+            className="sidebar-toggle-tab"
+            onClick={() => setSidebarOpen((o) => !o)}
+            aria-expanded={!!sidebarOpen}
+            aria-controls="site-sidebar"
+            title={sidebarOpen ? "Hide navigation panel" : "Show navigation panel"}
+          >
+            <span className="sidebar-toggle-tab__icon" aria-hidden="true">
+              {sidebarOpen ? "◀" : "▶"}
+            </span>
+            <span className="visually-hidden">
+              {sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+            </span>
+          </button>
+        </div>
         <main
           ref={mainRef}
           id="main-content"

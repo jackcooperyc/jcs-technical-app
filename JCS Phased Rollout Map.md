@@ -21,6 +21,7 @@ These are the same three cycles described in your ecosystem model; phases below 
 ## 2. One picture: how the three loops interlock
 
 ```mermaid
+%%{init: {'theme': 'dark', 'flowchart': {'nodeSpacing': 70, 'rankSpacing': 95, 'padding': 28, 'curve': 'basis'}, 'themeVariables': {'fontSize': '19px', 'fontFamily': 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', 'primaryTextColor': '#f8fafc', 'primaryColor': '#334155', 'lineColor': '#94a3b8', 'secondaryColor': '#1e293b', 'tertiaryColor': '#0f172a'}}}%%
 flowchart TB
   subgraph B2B["B2B intelligence loop"]
     CH["Channel + web context"]
