@@ -1,4 +1,5 @@
 import { Children, isValidElement, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
@@ -25,6 +26,46 @@ type ArchitectureDoc = {
 };
 
 type DocNavItem = MarkdownDoc | ArchitectureDoc;
+
+type SidebarQuickLink = {
+  id: string;
+  title: string;
+  href: string;
+  imageSrc: string;
+  /** Height multiplier vs 2.75rem baseline; omit for 1 */
+  logoScale?: number;
+};
+
+const SIDEBAR_QUICK_LINKS: SidebarQuickLink[] = [
+  {
+    id: "cupr-os",
+    title: "CUPR.OS App",
+    href: "https://c-pros-217895678902.us-west1.run.app/",
+    imageSrc: "/cuproslogowhitev2.png",
+    logoScale: 1.25,
+  },
+  {
+    id: "lockbox-3d",
+    title: "LockBox 3D Model",
+    href: "https://cad.onshape.com/documents/b761ae51a9ef80fc0e63aa8a/w/d0bf62c7458d375effcc6ae3/e/354dda445d79e38c45fa7478?renderMode=0&uiState=69ff74a8cbc837332907248f",
+    imageSrc: "/CUPRBRANDLOGOWHITE.png",
+    logoScale: 1.2,
+  },
+  {
+    id: "budbook",
+    title: "BudBook App",
+    href: "https://budbook.base44.app",
+    imageSrc: "/BudBookLogoGradientBG.png",
+    logoScale: 1.3225,
+  },
+  {
+    id: "budbeat",
+    title: "BudBeat App",
+    href: "http://localhost:3002/budbeat-app",
+    imageSrc: "/BudBeatlogo.png",
+    logoScale: 1.15,
+  },
+];
 
 const DOCS: DocNavItem[] = [
   {
@@ -57,6 +98,14 @@ const DOCS: DocNavItem[] = [
 ];
 
 const markdownComponents: Components = {
+  table(props) {
+    const { children, ...rest } = props;
+    return (
+      <div className="table-scroll">
+        <table {...rest}>{children}</table>
+      </div>
+    );
+  },
   pre({ children }) {
     const nodes = Children.toArray(children);
     if (
@@ -100,11 +149,27 @@ function readSidebarOpen(): boolean {
   return true;
 }
 
+const MOBILE_DRAWER_MQ = "(max-width: 900px)";
+
+function readNarrowDrawerUi(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(MOBILE_DRAWER_MQ).matches;
+}
+
 export default function App() {
   const [activeId, setActiveId] = useState(DOCS[0].id);
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const [narrowDrawerUi, setNarrowDrawerUi] = useState(readNarrowDrawerUi);
   const mainRef = useRef<HTMLElement>(null);
   const doc = DOCS.find((d) => d.id === activeId) ?? DOCS[0];
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_DRAWER_MQ);
+    const sync = () => setNarrowDrawerUi(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     try {
@@ -114,12 +179,29 @@ export default function App() {
     }
   }, [sidebarOpen]);
 
+  useEffect(() => {
+    if (!narrowDrawerUi || !sidebarOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [narrowDrawerUi, sidebarOpen]);
+
   const focusMain = () => {
     window.requestAnimationFrame(() => mainRef.current?.focus());
   };
 
   return (
     <>
+      {narrowDrawerUi && sidebarOpen ? (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setSidebarOpen(false)}
+        />
+      ) : null}
       <a
         className="skip-link"
         href="#main-content"
@@ -131,9 +213,13 @@ export default function App() {
         Skip to main content
       </a>
       <div
-        className={
-          sidebarOpen ? "shell" : "shell shell--sidebar-collapsed"
-        }
+        className={[
+          "shell",
+          sidebarOpen ? "" : "shell--sidebar-collapsed",
+          narrowDrawerUi ? "shell--drawer" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         <div className="sidebar-rail">
           <aside
@@ -159,12 +245,51 @@ export default function App() {
                   type="button"
                   className={`sidebar__link ${d.id === activeId ? "sidebar__link--active" : ""}`}
                   aria-current={d.id === activeId ? "page" : undefined}
-                  onClick={() => setActiveId(d.id)}
+                  onClick={() => {
+                    setActiveId(d.id);
+                    if (narrowDrawerUi) setSidebarOpen(false);
+                  }}
                 >
                   <span className="sidebar__link-title">{d.title}</span>
                   <span className="sidebar__link-desc">{d.description}</span>
                 </button>
               ))}
+            </nav>
+            <div className="sidebar__grow" aria-hidden="true" />
+            <nav className="sidebar__quick-links" aria-label="Related products">
+              {SIDEBAR_QUICK_LINKS.map((link) => {
+                const logoScale = link.logoScale ?? 1;
+                const imgW = Math.round(120 * logoScale);
+                const imgH = Math.round(48 * logoScale);
+                return (
+                <a
+                  key={link.id}
+                  className="sidebar__quick-link"
+                  style={
+                    {
+                      "--qs-logo-scale": logoScale,
+                    } as CSSProperties
+                  }
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (narrowDrawerUi) setSidebarOpen(false);
+                  }}
+                >
+                  <span className="sidebar__quick-link__thumb">
+                    <img
+                      src={link.imageSrc}
+                      alt=""
+                      width={imgW}
+                      height={imgH}
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="sidebar__quick-link__label">{link.title}</span>
+                </a>
+              );
+              })}
             </nav>
             <footer className="sidebar__footer">
               {doc.kind === "architecture" ? (
