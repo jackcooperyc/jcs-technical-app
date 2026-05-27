@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>BudBeat Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/pitch-deck-shared.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-primary: #FF006E;
+      --color-bg: #0A0A0F;
+      --color-bg-deep: #05050A;
+      --color-surface: #151520;
+      --color-text: #F8FAFC;
+      --color-text-secondary: #CBD5E1;
+      --color-text-muted: #94A3B8;
+      --color-accent-1: #FF006E;
+      --color-accent-2: #3A86FF;
+      --color-accent-3: #FFBE0B;
+      --color-glass-bg: rgba(255,255,255,0.04);
+      --color-glass-border: rgba(255,255,255,0.09);
+      --color-vignette: rgba(0,0,0,0.5);
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #0A0A0F; --color-text: #F8FAFC; --glow-color-rgb: 255,0,110; --color-glass-bg: rgba(255,255,255,0.04); --color-glass-border: rgba(255,255,255,0.09); }
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{background:var(--color-bg);margin:0}
+    body{font-family:var(--font-body);color:var(--color-text);overflow:hidden;height:100vh;width:100vw}
+    .deck{width:100vw;height:100vh;position:relative}
+    .slide{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.95);transition:opacity .7s ease, transform .7s ease;pointer-events:none;overflow:hidden}
+    .slide.active{opacity:1;transform:scale(1);pointer-events:all}
+    .slide>.content{position:relative;z-index:2;width:100%;max-width:1180px;padding:clamp(1.5rem,4vw,4rem)}
+    .nav-controls{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;background:var(--color-glass-bg);backdrop-filter:blur(10px);padding:10px 24px;border-radius:40px;border:1px solid var(--color-glass-border)}
+    .nav-btn{width:40px;height:40px;border:none;background:var(--color-glass-bg);color:#FF006E;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .slide-dots{display:flex;gap:8px}.slide-dots .dot{width:10px;height:10px;border-radius:50%;background:var(--color-glass-border);cursor:pointer}.slide-dots .dot.active{background:#FF006E;transform:scale(1.25)}
+    .slide-counter{font-size:.8rem;color:#94A3B8;min-width:48px;text-align:center}
+    .reveal{opacity:0;transform:translateY(20px)}
+    .gradient-mesh{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+    .blob{position:absolute;border-radius:50%;filter:blur(90px);animation:float-slow 11s ease-in-out infinite}
+    .blob:nth-child(2){animation:float-drift 15s ease-in-out infinite}.blob:nth-child(3){animation:float-slow 18s ease-in-out infinite reverse}.blob:nth-child(4){animation:float-drift 20s ease-in-out infinite reverse}
+    @keyframes float-slow{0%{transform:translate(0,0) scale(1)}25%{transform:translate(60px,-45px) scale(1.1)}50%{transform:translate(-35px,35px) scale(.92)}75%{transform:translate(45px,18px) scale(1.05)}100%{transform:translate(0,0) scale(1)}}
+    @keyframes float-drift{0%{transform:translate(0,0) scale(1)}33%{transform:translate(-50px,-60px) scale(1.12)}66%{transform:translate(40px,30px) scale(.88)}100%{transform:translate(0,0) scale(1)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    @keyframes glow-pulse{0%,100%{text-shadow:0 0 18px rgba(255,0,110,.55),0 0 40px rgba(58,134,255,.18)}50%{text-shadow:0 0 30px rgba(255,0,110,.9),0 0 62px rgba(58,134,255,.25)}}
+    .slide::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;opacity:.03;mix-blend-mode:overlay}
+    .slide::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.52) 100%)}
+    .particle-canvas,.particle-canvas-ambient{position:absolute;inset:0;z-index:1}
+    .mouse-spotlight{position:fixed;inset:0;z-index:99;pointer-events:none}
+    .deco-shape{position:absolute;border-radius:9999px;opacity:.12;filter:blur(2px);z-index:1;pointer-events:none}
+    .text-glow{text-shadow:0 0 22px rgba(255,0,110,.55),0 0 44px rgba(58,134,255,.2)}
+    .stat-glow{animation:glow-pulse 3s ease-in-out infinite}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .9rem;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#CBD5E1}
+    .bar-track{width:100%;height:22px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+    .bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#FF006E,#3A86FF,#FFBE0B)}
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="deck">
+
+<div class="slide slide-1 active" data-slide="1">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:520px;height:520px;top:-120px;right:-110px;background:#FF006E;opacity:.16"></div>
+    <div class="blob" style="width:320px;height:320px;bottom:-70px;left:-70px;background:#3A86FF;opacity:.14"></div>
+    <div class="blob" style="width:220px;height:220px;top:42%;left:15%;background:#FFBE0B;opacity:.11"></div>
+    <div class="blob" style="width:180px;height:180px;top:8%;left:46%;background:#FF006E;opacity:.08"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content text-center">
+    <img src="/BudBeatlogo.png" class="slide-brand-logo--hero" alt="BudBeat" decoding="async">
+    <h1 class="font-display text-[clamp(3rem,7vw,6rem)] tracking-[0.02em] mb-3 bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent reveal">BudBeat</h1>
+    <p class="text-[clamp(1rem,1.8vw,1.45rem)] text-text-secondary max-w-[860px] mx-auto reveal">The live session network for freestyle culture, cannabis community, and creator-led social music</p>
+    <p class="mt-5 text-[0.85rem] tracking-[0.35em] uppercase text-text-muted reveal">Freestyle With Your Friends</p>
+  </div>
+</div>
+
+<div class="slide slide-2" data-slide="2">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-70px;right:-70px;background:#3A86FF;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.04" style="width:160px;height:160px;top:15%;right:12%;background:rgba(255,190,11,.12)"></div>
+  <div class="content">
+    <div class="pill reveal">01 • Problem</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] mt-4 mb-8 reveal">Music collaboration is fragmented and lonely</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="smartphone" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-3">Creation tools are siloed</h3><p class="text-text-secondary">Beat discovery, live collaboration, recording, audience interaction, and social identity usually live across separate apps.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="users" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-3">Session culture has no home</h3><p class="text-text-secondary">Freestyle and casual performance communities are highly social, but mainstream platforms are optimized for polished publishing, not shared rooms.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="trending-down" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-3">Creators lack native monetization</h3><p class="text-text-secondary">Emerging artists struggle to turn live energy into subscriptions, tipping, gated experiences, or beat marketplace income.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-3" data-slide="3">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-80px;left:-60px;background:#FF006E;opacity:.08"></div>
+    <div class="blob" style="width:260px;height:260px;bottom:-60px;right:-50px;background:#3A86FF;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal">02 • Solution</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] mt-4 mb-8 reveal">BudBeat combines room, beat, creator, and audience</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-1 text-2xl font-semibold mb-4">Core experience</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>Start a freestyle session in real time.</li>
+          <li>Pick from a beat library or AI-assisted audio options.</li>
+          <li>Invite friends, creators, or community members into live rooms.</li>
+          <li>Layer video, audio mixing, game prompts, and social reactions.</li>
+        </ul>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-2 text-2xl font-semibold mb-4">Why it is different</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>Designed for collaborative performance, not passive scrolling.</li>
+          <li>Built around live culture and repeatable group rituals.</li>
+          <li>Native fit for cannabis-adjacent session behavior and identity.</li>
+          <li>Structured to connect entertainment with future commerce.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-4" data-slide="4">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-60px;right:-60px;background:#FFBE0B;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-50px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <canvas class="particle-canvas-ambient"></canvas>
+  <div class="content">
+    <div class="pill reveal">03 • Product</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">Feature stack built for repeat sessions</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="music" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">Beat library</h3><p class="text-text-secondary">Curated beats, creator uploads, and future marketplace inventory drive session variety and monetizable supply.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="video" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">Live rooms</h3><p class="text-text-secondary">Turn-based or open collaboration rooms with video, social presence, and lightweight performance tooling.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="bot" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">AI audio tools</h3><p class="text-text-secondary">AI-generated or AI-assisted beats increase supply, lower friction, and support Pro-tier monetization.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="gamepad-2" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">Game mechanics</h3><p class="text-text-secondary">Prompts, challenges, and structured play turn a room into a recurring social game instead of a one-time call.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="message-circle" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">Social graph</h3><p class="text-text-secondary">Friends, crews, favorites, and creator follow relationships create reasons to return and invite others.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="music-2" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">Media integrations</h3><p class="text-text-secondary">Planned integrations such as Apple Music-linked experiences broaden formats like karaoke and music-led sessions.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-5" data-slide="5">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-80px;left:-60px;background:#3A86FF;opacity:.08"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-60px;right:-40px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.03" style="width:150px;height:150px;bottom:16%;left:10%;background:rgba(255,0,110,.14)"></div>
+  <div class="content">
+    <div class="pill reveal">04 • Users</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">Initial wedge: collaborative freestyle communities</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-3 text-xl font-semibold mb-4">Primary users</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>Friends who freestyle casually and want a digital room.</li>
+          <li>Micro-creators building community through live participation.</li>
+          <li>Cannabis-adjacent culture communities where music and session identity overlap.</li>
+          <li>Emerging artists who need lightweight monetization before label scale.</li>
+        </ul>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-2 text-xl font-semibold mb-4">Why they stick</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>Rooms create repeat rituals with the same social graph.</li>
+          <li>Beats, prompts, and challenges keep each session fresh.</li>
+          <li>Identity accumulates through history, clips, wins, and audience reputation.</li>
+          <li>Monetization unlocks grow as creator status increases.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-6" data-slide="6">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#FF006E;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-50px;left:-50px;background:#3A86FF;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal">05 • Revenue</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">BudBeat has its own monetization stack</h2>
+    <div class="grid grid-cols-4 gap-5">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">Pro</div><h3 class="font-semibold mb-2">Creator subscriptions</h3><p class="text-text-secondary text-sm leading-relaxed">Extended recordings, AI beat quotas, advanced tools, analytics, and premium room controls.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">Live</div><h3 class="font-semibold mb-2">Session monetization</h3><p class="text-text-secondary text-sm leading-relaxed">Tips, ticket-gated sessions, premium rooms, and exclusive event access.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">Beats</div><h3 class="font-semibold mb-2">Marketplace commission</h3><p class="text-text-secondary text-sm leading-relaxed">Revenue share from AI-generated and uploaded beats licensed between users and creators.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">Brand</div><h3 class="font-semibold mb-2">Sponsored experiences</h3><p class="text-text-secondary text-sm leading-relaxed">Campaign packages, branded live rooms, creator activations, and culture-led placements.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-7" data-slide="7">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:340px;height:340px;top:-70px;left:-60px;background:#FFBE0B;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;right:-40px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content">
+    <div class="pill reveal">06 • Loop</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">The BudBeat flywheel compounds around participation</h2>
+    <div class="space-y-5 max-w-[1020px]">
+      <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6 reveal"><h3 class="font-semibold text-xl mb-2">Creators host sessions</h3><p class="text-text-secondary text-lg">Rooms attract friends, followers, and community energy through synchronous performance.</p></div>
+      <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-6 reveal"><h3 class="font-semibold text-xl mb-2">Audience becomes participants</h3><p class="text-text-secondary text-lg">Viewers convert into collaborators, challengers, tippers, or subscribers as they join the room.</p></div>
+      <div class="bg-glass-bg border-l-4 border-accent-3 rounded-r-2xl p-6 reveal"><h3 class="font-semibold text-xl mb-2">More activity creates more inventory</h3><p class="text-text-secondary text-lg">Clips, beat usage, creator stats, follow relationships, and premium experiences expand monetizable surfaces.</p></div>
+      <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6 reveal"><h3 class="font-semibold text-xl mb-2">Identity increases retention</h3><p class="text-text-secondary text-lg">Reputation, session history, and crew dynamics make users less likely to recreate their community elsewhere.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-8" data-slide="8">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#3A86FF;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal">07 • Ecosystem</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">BudBeat strengthens the broader CŪPR network</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="book-open" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">With BudBook</h3><p class="text-text-secondary">BudBook logs the personal and social cannabis session, while BudBeat captures the cultural layer of beat, mood, and live context.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="store" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">With CŪPR.OS</h3><p class="text-text-secondary">Retail and brand partners eventually gain sponsorship, campaign, and audience activation channels powered by live culture.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="brain" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-semibold text-xl mb-2">With the data layer</h3><p class="text-text-secondary">Participation and taste signals enrich the ecosystem’s recommendation, attribution, and community intelligence over time.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-9" data-slide="9">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-80px;left:-60px;background:#FF006E;opacity:.08"></div>
+    <div class="blob" style="width:260px;height:260px;bottom:-60px;right:-40px;background:#FFBE0B;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.03" style="width:150px;height:150px;top:18%;left:9%;background:rgba(58,134,255,.13)"></div>
+  <div class="content">
+    <div class="pill reveal">08 • Roadmap</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-8 reveal">Sequenced build-out keeps focus tight</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-1 text-xl font-semibold mb-4">Phase 1</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>Core live rooms and session UX.</li>
+          <li>Beat library and social graph basics.</li>
+          <li>Freestyle-first positioning.</li>
+          <li>Early creator cohort seeding.</li>
+        </ul>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-2 text-xl font-semibold mb-4">Phase 2+</h3>
+        <ul class="space-y-3 text-lg text-text-secondary">
+          <li>BudBeat Pro creator tools and analytics.</li>
+          <li>Tipping, ticketing, and gated sessions.</li>
+          <li>Beat marketplace economics.</li>
+          <li>Deeper ecosystem and media integrations.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-10" data-slide="10">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-70px;right:-70px;background:#FF006E;opacity:.09"></div>
+    <div class="blob" style="width:260px;height:260px;bottom:-50px;left:-40px;background:#3A86FF;opacity:.07"></div>
+  </div>
+  <div class="content text-center">
+    <div class="pill reveal">09 • Why now</div>
+    <h2 class="font-display text-[clamp(2.3rem,4.8vw,3.5rem)] mt-4 mb-8 reveal">A new creator-native category can be built here</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-5xl stat-glow font-display mb-3">Live</div><p class="text-text-secondary text-lg">Users increasingly want real-time participation, not just polished feed content.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-5xl stat-glow font-display mb-3">Social</div><p class="text-text-secondary text-lg">Session-based communities reward recurrence, identity, and network effects.</p></div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-5xl stat-glow font-display mb-3">Monetizable</div><p class="text-text-secondary text-lg">Creators need new formats that convert participation into direct revenue earlier.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-11" data-slide="11">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:330px;height:330px;top:-60px;left:-50px;background:#3A86FF;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;right:-40px;background:#FF006E;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal">10 • Model</div>
+    <h2 class="font-display text-[clamp(2.2rem,4.5vw,3.3rem)] mt-4 mb-7 reveal">Monetization timing by maturity</h2>
+    <div class="bg-glass-bg border border-glass-border rounded-2xl p-7 reveal">
+      <div class="grid grid-cols-[220px_1fr_80px] gap-4 items-center mb-5"><div class="text-text-secondary text-lg">Subscriptions</div><div class="bar-track"><div class="bar-fill" data-width="84"></div></div><div class="text-right text-accent-3">84%</div></div>
+      <div class="grid grid-cols-[220px_1fr_80px] gap-4 items-center mb-5"><div class="text-text-secondary text-lg">Tips & gated rooms</div><div class="bar-track"><div class="bar-fill" data-width="72"></div></div><div class="text-right text-accent-3">72%</div></div>
+      <div class="grid grid-cols-[220px_1fr_80px] gap-4 items-center mb-5"><div class="text-text-secondary text-lg">Beat marketplace</div><div class="bar-track"><div class="bar-fill" data-width="61"></div></div><div class="text-right text-accent-3">61%</div></div>
+      <div class="grid grid-cols-[220px_1fr_80px] gap-4 items-center"><div class="text-text-secondary text-lg">Brand sponsorships</div><div class="bar-track"><div class="bar-fill" data-width="78"></div></div><div class="text-right text-accent-3">78%</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide slide-12" data-slide="12">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:520px;height:520px;top:-110px;right:-100px;background:#FF006E;opacity:.16"></div>
+    <div class="blob" style="width:320px;height:320px;bottom:-80px;left:-60px;background:#3A86FF;opacity:.14"></div>
+    <div class="blob" style="width:220px;height:220px;top:42%;left:15%;background:#FFBE0B;opacity:.11"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content text-center">
+    <div class="mb-4 flex justify-center animate-[float_3s_ease-in-out_infinite] reveal" aria-hidden="true"><i data-lucide="music" class="deck-icon deck-icon--hero text-brand-primary"></i></div>
+    <h2 class="font-display text-[clamp(2.8rem,5.5vw,4.8rem)] mb-4 bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent reveal">Own the session graph</h2>
+    <p class="text-[clamp(1rem,1.6vw,1.3rem)] text-text-secondary max-w-[860px] mx-auto reveal">BudBeat is positioned to become the creator-native live room network for music collaboration, community identity, and culture-led monetization.</p>
+    <p class="mt-5 text-[0.85rem] tracking-[0.35em] uppercase text-text-muted reveal">Live rooms • Beats • Creator tools • Community</p>
+  </div>
+</div>
+
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" aria-label="Previous slide" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" aria-label="Next slide" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 12</span>
+</div>
+<script>
+let current=1; const total=document.querySelectorAll('.slide').length; const dotsContainer=document.getElementById('dots'); const counter=document.getElementById('counter');
+for(let i=1;i<=total;i++){const dot=document.createElement('div'); dot.className='dot'+(i===1?' active':''); dot.onclick=()=>goToSlide(i); dotsContainer.appendChild(dot)}
+function goToSlide(n){const prev=document.querySelector('.slide.active'); const next=document.querySelector(`.slide[data-slide="${n}"]`); if(prev) prev.classList.remove('active'); if(next){next.classList.add('active'); animateSlide(next); if(window.initPitchDeckIcons) window.initPitchDeckIcons()} current=n; updateNav()}
+function changeSlide(dir){let next=current+dir; if(next<1) next=total; if(next>total) next=1; goToSlide(next)}
+function updateNav(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===current)); counter.textContent=current+' / '+total}
+document.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault(); changeSlide(1)} if(e.key==='ArrowLeft'){e.preventDefault(); changeSlide(-1)}})
+let touchStartX=0; document.addEventListener('touchstart',(e)=>{touchStartX=e.touches[0].clientX}); document.addEventListener('touchend',(e)=>{const diff=touchStartX-e.changedTouches[0].clientX; if(Math.abs(diff)>50) changeSlide(diff>0?1:-1)})
+function animateSlide(slide){slide.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transition='none'; el.style.opacity='0'; el.style.transform='translateY(20px)'; el.offsetHeight; const delay=i*.08; el.style.transition=`opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`; el.style.opacity='1'; el.style.transform='translateY(0px)'}); animateSlideEffects(slide)}
+function animateSlideEffects(slide){slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar,i)=>{bar.classList.add('fill-init'); bar.style.width='0%'; bar.style.transition=`width 0.6s ease ${i*.1}s`; bar.offsetHeight; bar.style.width=bar.dataset.width+'%'})}
+document.addEventListener('mousemove',(e)=>{const spotlight=document.querySelector('.mouse-spotlight'); if(spotlight) spotlight.style.background=`radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(255,0,110,0.06), transparent 40%)`})
+;(function(){let mouseX=window.innerWidth/2, mouseY=window.innerHeight/2; const cx=window.innerWidth/2, cy=window.innerHeight/2; document.addEventListener('mousemove',(e)=>{mouseX=e.clientX; mouseY=e.clientY}); (function tick(){const ox=(mouseX-cx)/cx, oy=(mouseY-cy)/cy; document.querySelectorAll('.deco-shape').forEach(shape=>{const speed=parseFloat(shape.dataset.speed)||0.03; shape.style.transform=`translate(${ox*speed*100}px, ${oy*speed*100}px)`}); requestAnimationFrame(tick)})()})();
+window.initParticles=function(canvas, options){if(!canvas) return; const ctx=canvas.getContext('2d'); function resize(){canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight} resize(); window.addEventListener('resize', resize); const interactive=options.interactive!==false; const count=options.count||(interactive?55:18); let mx=-1000,my=-1000; const particles=Array.from({length:count},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,size:Math.random()*2.5+.8,alpha:Math.random()*.35+.1})); if(interactive){canvas.addEventListener('mousemove',(e)=>{const rect=canvas.getBoundingClientRect(); mx=e.clientX-rect.left; my=e.clientY-rect.top}); canvas.addEventListener('mouseleave',()=>{mx=-1000; my=-1000})} (function animate(){ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{if(interactive){const dx=p.x-mx, dy=p.y-my, dist=Math.sqrt(dx*dx+dy*dy)||1; if(dist<120){const force=(120-dist)/120*2; p.vx+=(dx/dist)*force*.1; p.vy+=(dy/dist)*force*.1}} p.vx*=.98; p.vy*=.98; p.x+=p.vx; p.y+=p.vy; if(p.x<0) p.x=canvas.width; if(p.x>canvas.width) p.x=0; if(p.y<0) p.y=canvas.height; if(p.y>canvas.height) p.y=0; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,0,110,${p.alpha})`; ctx.fill()}); requestAnimationFrame(animate)})()}
+document.querySelectorAll('.particle-canvas').forEach(c=>window.initParticles(c,{interactive:true,count:55})); document.querySelectorAll('.particle-canvas-ambient').forEach(c=>window.initParticles(c,{interactive:false,count:18}));
+try{animateSlide(document.querySelector('.slide.active'))}catch(e){}
+</script>
+<script src="https://unpkg.com/lucide@0.487.0/dist/umd/lucide.min.js"></script>
+<script src="/pitch-deck-shared.js"></script>
+</body>
+</html>

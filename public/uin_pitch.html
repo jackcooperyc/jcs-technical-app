@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Unified Inventory Network — JCS Ecosystem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/pitch-deck-shared.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-primary: #00C2A8;
+      --color-bg: #0D1117;
+      --color-bg-deep: #07090D;
+      --color-surface: #161B22;
+      --color-text: #F0F6FC;
+      --color-text-secondary: #C9D1D9;
+      --color-text-muted: #8B949E;
+      --color-accent-1: #00C2A8;
+      --color-accent-2: #F97316;
+      --color-accent-3: #A78BFA;
+      --color-glass-bg: rgba(255,255,255,0.04);
+      --color-glass-border: rgba(255,255,255,0.08);
+      --color-vignette: rgba(0,0,0,0.5);
+      --font-display: 'Archivo Black', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+  </style>
+  <style>
+    :root{--color-bg:#0D1117;--color-text:#F0F6FC;--glow-color-rgb:0,194,168;--color-glass-bg:rgba(255,255,255,0.04);--color-glass-border:rgba(255,255,255,0.08);}
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{background:var(--color-bg);margin:0}
+    body{font-family:var(--font-body);color:var(--color-text);overflow:hidden;height:100vh;width:100vw}
+    .deck{width:100vw;height:100vh;position:relative}
+    .slide{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.95);transition:opacity .7s ease,transform .7s ease;pointer-events:none;overflow:hidden}
+    .slide.active{opacity:1;transform:scale(1);pointer-events:all}
+    .slide>.content{position:relative;z-index:2;width:100%;max-width:1180px;padding:clamp(1.5rem,4vw,4rem)}
+    .nav-controls{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;background:var(--color-glass-bg);backdrop-filter:blur(10px);padding:10px 24px;border-radius:40px;border:1px solid var(--color-glass-border)}
+    .nav-btn{width:40px;height:40px;border:none;background:var(--color-glass-bg);color:#00C2A8;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .slide-dots{display:flex;gap:8px}.slide-dots .dot{width:10px;height:10px;border-radius:50%;background:var(--color-glass-border);cursor:pointer}.slide-dots .dot.active{background:#00C2A8;transform:scale(1.25)}
+    .slide-counter{font-size:.8rem;color:#8B949E;min-width:48px;text-align:center}
+    .reveal{opacity:0;transform:translateY(20px)}
+    .gradient-mesh{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+    .blob{position:absolute;border-radius:50%;filter:blur(88px);animation:float-slow 12s ease-in-out infinite}.blob:nth-child(2){animation:float-drift 16s ease-in-out infinite}.blob:nth-child(3){animation:float-slow 18s ease-in-out infinite reverse}.blob:nth-child(4){animation:float-drift 20s ease-in-out infinite reverse}
+    @keyframes float-slow{0%{transform:translate(0,0) scale(1)}25%{transform:translate(55px,-45px) scale(1.1)}50%{transform:translate(-35px,35px) scale(.92)}75%{transform:translate(45px,18px) scale(1.05)}100%{transform:translate(0,0) scale(1)}}
+    @keyframes float-drift{0%{transform:translate(0,0) scale(1)}33%{transform:translate(-55px,-55px) scale(1.12)}66%{transform:translate(38px,28px) scale(.88)}100%{transform:translate(0,0) scale(1)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+    @keyframes glow-pulse{0%,100%{text-shadow:0 0 18px rgba(0,194,168,.55),0 0 42px rgba(0,194,168,.18)}50%{text-shadow:0 0 30px rgba(0,194,168,.9),0 0 60px rgba(249,115,22,.22)}}
+    @keyframes flow-dash{to{stroke-dashoffset:-24}}
+    .slide::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;opacity:.03;mix-blend-mode:overlay}
+    .slide::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.5) 100%)}
+    .particle-canvas,.particle-canvas-ambient{position:absolute;inset:0;z-index:1}
+    .mouse-spotlight{position:fixed;inset:0;z-index:99;pointer-events:none}
+    .deco-shape{position:absolute;border-radius:9999px;opacity:.12;filter:blur(2px);z-index:1;pointer-events:none}
+    .text-glow{text-shadow:0 0 22px rgba(0,194,168,.55),0 0 44px rgba(0,194,168,.18)}
+    .stat-glow{animation:glow-pulse 3s ease-in-out infinite}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .9rem;border-radius:999px;background:rgba(0,194,168,.1);border:1px solid rgba(0,194,168,.2);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#00C2A8}
+    .bar-track{width:100%;height:22px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.07)}
+    .bar-fill{height:100%;width:0%;border-radius:999px}
+    .bar-fill-teal{background:linear-gradient(90deg,#00C2A8,#A78BFA)}
+    .bar-fill-orange{background:linear-gradient(90deg,#F97316,#FFBE0B)}
+    .node-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:4px}
+    .flow-line{stroke-dasharray:8 4;animation:flow-dash 1s linear infinite}
+    /* counter */
+    [data-count]{font-variant-numeric:tabular-nums}
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide slide-1 active" data-slide="1">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:540px;height:540px;top:-130px;right:-120px;background:#00C2A8;opacity:.14"></div>
+    <div class="blob" style="width:340px;height:340px;bottom:-80px;left:-80px;background:#F97316;opacity:.12"></div>
+    <div class="blob" style="width:240px;height:240px;top:42%;left:14%;background:#A78BFA;opacity:.11"></div>
+    <div class="blob" style="width:180px;height:180px;top:10%;left:44%;background:#00C2A8;opacity:.08"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content text-center">
+    <div class="mb-4 flex justify-center animate-[float_3s_ease-in-out_infinite]" aria-hidden="true"><i data-lucide="link-2" class="deck-icon deck-icon--hero text-brand-primary"></i></div>
+    <h1 class="font-display text-[clamp(2.6rem,6vw,5.4rem)] tracking-tight mb-4 bg-linear-to-br from-accent-1 via-accent-3 to-accent-2 bg-clip-text text-transparent reveal">Unified Inventory Network</h1>
+    <p class="text-[clamp(1rem,1.7vw,1.4rem)] text-text-secondary max-w-[920px] mx-auto reveal">A nationwide connected catalogue of accessories and merchandise available to CŪPR.OS clients and BudBook Pro members — powered by a zero-overhead affiliate model, phygital NFT authentication, and AI-driven commerce</p>
+    <p class="mt-5 text-[0.82rem] tracking-[0.35em] uppercase text-text-muted reveal">JCS Ecosystem • CŪPR.OS Infrastructure Layer</p>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<div class="slide slide-2" data-slide="2">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-70px;right:-70px;background:#F97316;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-55px;left:-45px;background:#00C2A8;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.04" style="width:160px;height:160px;top:14%;right:12%;background:rgba(167,139,250,.13)"></div>
+  <div class="content">
+    <div class="pill reveal">01 • Problem</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">Cannabis retail inventory exists in silos that never talk to each other</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="store" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-3">POS lives in one system</h3>
+        <p class="text-text-secondary">The physical shelf and transaction data sits locked inside a POS system that never automatically updates the digital storefront, menu, or ecommerce layer.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="globe" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-3">Digital presence is stale</h3>
+        <p class="text-text-secondary">Menus, product pages, listings, and ecommerce surfaces reflect outdated inventory — causing customer friction, lost sales, and compliance exposure.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="package" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-3">Accessories are outsourced offshore</h3>
+        <p class="text-text-secondary">The majority of smoke-accessory ecommerce products are fulfilled through foreign handlers with no connection to the retailer's brand identity or local community.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: WHAT IS UIN (REVISED) -->
+<div class="slide slide-3" data-slide="3">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-75px;left:-60px;background:#00C2A8;opacity:.09"></div>
+    <div class="blob" style="width:260px;height:260px;bottom:-60px;right:-50px;background:#F97316;opacity:.07"></div>
+  </div>
+  <canvas class="particle-canvas-ambient"></canvas>
+  <div class="content">
+    <div class="pill reveal">02 • What is UIN</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">A nationwide connected catalogue — decentralized, zero-overhead retail</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-1 text-2xl font-bold mb-4">The core idea</h3>
+        <p class="text-text-secondary text-lg leading-relaxed mb-4">The Unified Inventory Network is a nationwide, connected catalogue of smoking accessories and merchandise available to CŪPR.OS clients and BudBook Pro members. It transforms standard ecommerce into a decentralized retail network where digital hosts earn passive income with zero fulfillment responsibility.</p>
+        <p class="text-text-secondary text-lg leading-relaxed">Partners host UIN products — CŪPR Generics or cross-listed partner inventory — on their own website or BudBook Pro profile. The fulfilling party handles logistics. The platform takes a 10–15% administrative cut; the hosting partner earns the remaining profit as a direct affiliate commission.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-2 text-2xl font-bold mb-5">Four operating channels</h3>
+        <div class="space-y-5">
+          <div class="flex gap-4 items-start">
+            <div class="node-dot bg-accent-1"></div>
+            <div><span class="font-bold text-text">Retail Inventory Tunnel</span><span class="text-text-secondary"> — POS and internal systems sync to digital storefronts in real time.</span></div>
+          </div>
+          <div class="flex gap-4 items-start">
+            <div class="node-dot bg-accent-2"></div>
+            <div><span class="font-bold text-text">CŪPR Network Marketplace</span><span class="text-text-secondary"> — Operators earn affiliate commission from a curated partner catalogue with no warehousing.</span></div>
+          </div>
+          <div class="flex gap-4 items-start">
+            <div class="node-dot bg-accent-3"></div>
+            <div><span class="font-bold text-text">Branded Print On Demand</span><span class="text-text-secondary"> — Custom apparel and accessories printed as ordered, routed to domestic fulfillment.</span></div>
+          </div>
+          <div class="flex gap-4 items-start">
+            <div class="node-dot" style="background:#00C2A8;"></div>
+            <div><span class="font-bold text-text">NFT Phygital Layer</span><span class="text-text-secondary"> — On-chain product authentication, tiered loyalty passes, and automated royalty revenue.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- SLIDE 4: RETAIL INVENTORY TUNNEL -->
+<div class="slide slide-4" data-slide="4">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#00C2A8;opacity:.08"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-55px;left:-40px;background:#A78BFA;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.03" style="width:155px;height:155px;bottom:16%;right:10%;background:rgba(0,194,168,.13)"></div>
+  <div class="content">
+    <div class="pill reveal">03 • Channel 1</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">Retail Inventory Tunnel — live POS sync</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="space-y-5 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">What it does</h3>
+          <p class="text-text-secondary">Connects internal POS and inventory systems via API to seamlessly move first-party retail items — cannabis products, accessories, and bundles — from the backend directly into the operator's digital storefront, menu layer, and ecommerce catalog.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">Why it matters</h3>
+          <p class="text-text-secondary">Eliminates the manual update loop that causes menus and ecommerce pages to go stale. Accuracy improves compliance posture, reduces customer friction, and means every campaign and listing reflects what is actually on shelf.</p>
+        </div>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-1 text-xl font-bold mb-5">Data flow</h3>
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-accent-1 bg-opacity-15 border border-accent-1 border-opacity-30 flex items-center justify-center"><i data-lucide="store" class="deck-icon deck-icon--card text-brand-primary" aria-hidden="true"></i></div>
+            <div class="text-text-secondary">POS &amp; backend inventory system</div>
+          </div>
+          <div class="flex items-center gap-4 pl-5"><svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0 L8 20 M4 16 L8 22 L12 16" stroke="#00C2A8" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="text-text-muted text-sm">Live API sync</span></div>
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-accent-1 bg-opacity-15 border border-accent-1 border-opacity-30 flex items-center justify-center"><i data-lucide="link-2" class="deck-icon deck-icon--card text-brand-primary" aria-hidden="true"></i></div>
+            <div class="text-text-secondary">CŪPR.OS Unified Inventory Network</div>
+          </div>
+          <div class="flex items-center gap-4 pl-5"><svg width="16" height="24" viewBox="0 0 16 24"><path d="M8 0 L8 20 M4 16 L8 22 L12 16" stroke="#00C2A8" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="text-text-muted text-sm">Distributed to all surfaces</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-accent-1 bg-opacity-10 border border-accent-1 border-opacity-20 rounded-xl p-3 text-center text-sm">Website</div>
+            <div class="bg-accent-1 bg-opacity-10 border border-accent-1 border-opacity-20 rounded-xl p-3 text-center text-sm">Menus</div>
+            <div class="bg-accent-1 bg-opacity-10 border border-accent-1 border-opacity-20 rounded-xl p-3 text-center text-sm">Listings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: MARKETPLACE / AFFILIATE -->
+<div class="slide slide-5" data-slide="5">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;left:-60px;background:#F97316;opacity:.08"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-55px;right:-50px;background:#00C2A8;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.25);color:#F97316;">04 • Channel 2</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-7 reveal">CŪPR Network Marketplace — affiliate commission for every digital host</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="space-y-5 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">How the affiliate model works</h3>
+          <p class="text-text-secondary">Partners list any UIN catalogue product on their CŪPR-hosted site or BudBook Pro profile. The fulfilling party ships the order. CŪPR takes a 10–15% platform cut; the hosting partner earns the remainder as passive affiliate commission — zero inventory, zero warehousing, zero risk.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">Domestic fulfillment priority</h3>
+          <p class="text-text-secondary">Unlike the majority of smoke accessory commerce routed through foreign handlers, CŪPR's network uses domestic fulfillment centers — circulating revenue within the communities operators and consumers actually live in.</p>
+        </div>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <h3 class="text-accent-2 text-xl font-bold mb-5">Variable use cases</h3>
+        <div class="space-y-4 text-text-secondary">
+          <div class="flex gap-3 items-start"><div class="flex shrink-0 items-center justify-center" aria-hidden="true"><i data-lucide="store" class="deck-icon deck-icon--card text-brand-primary"></i></div><div><span class="font-bold text-text">Zero-inventory dispensary</span> — cross-lists a partner smoke shop's entire glass catalogue on its site, capturing accessory revenue without floor space.</div></div>
+          <div class="flex gap-3 items-start"><div class="flex shrink-0 items-center justify-center" aria-hidden="true"><i data-lucide="gem" class="deck-icon deck-icon--card text-brand-primary"></i></div><div><span class="font-bold text-text">Boutique smoke shop</span> — hosts affordable generics digitally to capture budget traffic without diluting the premium in-store aesthetic.</div></div>
+          <div class="flex gap-3 items-start"><div class="flex shrink-0 items-center justify-center" aria-hidden="true"><i data-lucide="mic" class="deck-icon deck-icon--card text-brand-primary"></i></div><div><span class="font-bold text-text">Independent creator / budtender</span> — monetizes social audience through a BudBook Pro storefront with zero startup capital or inventory.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- SLIDE 6: PRINT ON DEMAND / CONTENT-TO-PRINT -->
+<div class="slide slide-6" data-slide="6">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#A78BFA;opacity:.09"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-55px;left:-45px;background:#F97316;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.03" style="width:150px;height:150px;top:15%;left:8%;background:rgba(0,194,168,.12)"></div>
+  <div class="content">
+    <div class="pill reveal" style="background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.25);color:#A78BFA;">05 • Channel 3</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-7 reveal">Branded Print On Demand — the content-to-print pipeline</h2>
+    <div class="grid grid-cols-3 gap-5">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="palette" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">CMS → merchandise</h3>
+        <p class="text-text-secondary">Operators take successful CMS assets — a viral post, custom artwork, campaign logo — and instantly map them onto physical merchandise. The CMS routes the layout directly into the UIN print network for just-in-time production, creating a zero-inventory profit center from a marketing asset.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="truck" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">No bulk stock risk</h3>
+        <p class="text-text-secondary">Items are printed as they are ordered and shipped by domestic fulfillment centers. A small local shop can launch a full line of custom-branded apparel, flyers, and accessories to its audience without the financial risk of unsold bulk inventory.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="tag" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">Brand identity at scale</h3>
+        <p class="text-text-secondary">Custom branding is available to single-location operators and multi-location brands alike, extending the operator's brand beyond the physical store into consumer lifestyle contexts and compounding brand loyalty without adding operational complexity.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- SLIDE 7: NFT PHYGITAL LAYER (NEW) -->
+<div class="slide slide-7" data-slide="7">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-70px;right:-65px;background:#A78BFA;opacity:.11"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-55px;left:-45px;background:#00C2A8;opacity:.08"></div>
+  </div>
+  <canvas class="particle-canvas-ambient"></canvas>
+  <div class="content">
+    <div class="pill reveal" style="background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.28);color:#A78BFA;">06 • Phygital Layer</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-7 reveal">NFT infrastructure — authentication, loyalty, and perpetual royalties</h2>
+    <div class="grid grid-cols-3 gap-5">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="lock" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-lg mb-3">Product authentication</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">Scanning a product QR code resolves an on-chain token URI in BudBook. A digital twin NFT transfers to the user's connected wallet — an immutable certificate of authenticity for high-value items in their Stash, eliminating counterfeit risk.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="award" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-lg mb-3">Tiered loyalty passes</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">NFTs serve as multi-tiered membership passes (Bronze, Silver, Gold). Holding tokens unlocks exclusive cross-brand discounts, loyalty points, gated BudBeat video sessions, and P2P trading access on BudBook Market through BudBook Plus+.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="settings" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-lg mb-3">B2B royalty engine</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">Operators deploy ERC-1155 smart contracts via a no-code CMS drop wizard on Base chain. Smart contracts enforce 1–2.5% creator and platform royalties on every secondary transaction — creating perpetual revenue for CŪPR.OS on every resale event.</p>
+      </div>
+    </div>
+    <div class="mt-5 bg-glass-bg border border-glass-border rounded-2xl p-5 reveal">
+      <p class="text-lg text-text-secondary"><span class="text-accent-3 font-bold">First-party data moat:</span> Wallet behaviors — mint events, resale activity, tier holdings — flow back into the CŪPR.OS analytics dashboard, enabling hyper-segmented ad campaigns without violating cannabis advertising restrictions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: CMS INTEGRATION (NEW) -->
+<div class="slide slide-8" data-slide="8">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;left:-55px;background:#00C2A8;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-55px;right:-40px;background:#F97316;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.04" style="width:160px;height:160px;bottom:16%;right:10%;background:rgba(167,139,250,.11)"></div>
+  <div class="content">
+    <div class="pill reveal">07 • CMS integration</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">The CMS is the engine that merchandises and converts UIN inventory</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="space-y-4 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-5">
+          <h3 class="font-bold text-lg mb-1">AI-optimized product listings</h3>
+          <p class="text-text-secondary text-sm">When a dispensary cross-lists 500 new glass pieces from the UIN, the CŪPR.OS AI Studio auto-generates compliance-checked, SEO-optimized copywriting and resizes product images to match the retailer's vibe-code — replacing 500 manual page builds with one click.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-5">
+          <h3 class="font-bold text-lg mb-1">Closed-loop campaign intelligence</h3>
+          <p class="text-text-secondary text-sm">The CMS handles programmatic ad buying and email/SMS campaigns. Because UIN is integrated into the same storefront, the system tracks exactly which campaign drove each UIN product sale — creating closed-loop attribution that automatically surfaces top-performing SKUs.</p>
+        </div>
+      </div>
+      <div class="space-y-4 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-3 rounded-r-2xl p-5">
+          <h3 class="font-bold text-lg mb-1">Content-to-print pipeline</h3>
+          <p class="text-text-secondary text-sm">CMS digital assets — viral posts, artwork, campaign logos — are mapped directly onto physical merchandise and routed into the UIN print network for just-in-time production. A marketing asset becomes a zero-inventory profit center in seconds.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-5">
+          <h3 class="font-bold text-lg mb-1">Unified operational dashboard</h3>
+          <p class="text-text-secondary text-sm">Cross-listed UIN products, generic smokeware, and print-on-demand merch sit seamlessly alongside physical store inventory in the CMS menu manager — one hub to orchestrate the entire physical and digital retail presence.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: DATA ARCHITECTURE -->
+<div class="slide slide-9" data-slide="9">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:340px;height:340px;top:-70px;left:-60px;background:#00C2A8;opacity:.09"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-55px;right:-40px;background:#A78BFA;opacity:.07"></div>
+  </div>
+  <canvas class="particle-canvas-ambient"></canvas>
+  <div class="content">
+    <div class="pill reveal">06 • Data layer</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">UIN generates the intelligence layer, not just the commerce layer</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="download" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">Inputs</h3>
+        <p class="text-text-secondary">POS transactions, inventory counts, product metadata, menu engagement, ecommerce behavior, fulfillment events, and campaign attribution all enter the UIN graph.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="brain" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">Processing</h3>
+        <p class="text-text-secondary">CŪPR.OS normalizes signals across retail, wholesale, and channel sources to build cleaner attribution, smarter automation, and actionable merchandising intelligence.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+        <div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="upload" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold text-xl mb-2">Outputs</h3>
+        <p class="text-text-secondary">Campaigns become more targeted. Recommendations become more accurate. Product decisions become data-driven. The CMS layer gets smarter with every additional operator account.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: ECOSYSTEM CONNECTIONS -->
+<div class="slide slide-10" data-slide="10">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-75px;right:-70px;background:#F97316;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-45px;background:#00C2A8;opacity:.07"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content">
+    <img src="/cuproslogowhitev2.png" class="slide-brand-logo" alt="CŪPR.OS" decoding="async">
+    <div class="slide-ecosystem-logos reveal"><img src="/cuproslogowhitev2.png" alt="CŪPR.OS" decoding="async"><img src="/CUPRBRANDLOGOWHITE.png" alt="CŪPR" decoding="async"><img src="/BudBookLogoGradientBG.png" alt="BudBook" decoding="async"><img src="/BudBeatlogo.png" alt="BudBeat" decoding="async"></div>
+    <div class="pill reveal">07 • Ecosystem</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">UIN feeds every other JCS layer</h2>
+    <div class="grid grid-cols-2 gap-6">
+      <div class="space-y-5 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">CŪPR.OS CMS</h3>
+          <p class="text-text-secondary">Inventory-aware campaigns update automatically when products change, go out of stock, or launch. Marketing execution stays accurate without manual re-publishing.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">BudBook consumer layer</h3>
+          <p class="text-text-secondary">Consumer product discovery, journal entries, and reviews reference real inventory from the UIN — so what users see, log, and share is always current and attributable.</p>
+        </div>
+      </div>
+      <div class="space-y-5 reveal">
+        <div class="bg-glass-bg border-l-4 border-accent-3 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">CŪPR hardware &amp; ownership</h3>
+          <p class="text-text-secondary">Physical products in the UIN can eventually be linked to ownership events, re-marketable digital identities, and post-purchase commerce through the CŪPR.OS ownership layer.</p>
+        </div>
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-6">
+          <h3 class="font-bold text-xl mb-2">BudBeat live commerce</h3>
+          <p class="text-text-secondary">Brands and operators can surface inventory inside live BudBeat sessions as product placements, sponsored drops, and event-linked commerce moments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: INTEGRATION PARTNERS -->
+<div class="slide slide-11" data-slide="11">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;left:-55px;background:#A78BFA;opacity:.08"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-55px;right:-45px;background:#00C2A8;opacity:.07"></div>
+  </div>
+  <div class="deco-shape" data-speed="0.04" style="width:155px;height:155px;bottom:18%;left:9%;background:rgba(249,115,22,.12)"></div>
+  <div class="content">
+    <div class="pill reveal">08 • Integrations</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">UIN is enriched by the existing cannabis tech stack</h2>
+    <div class="grid grid-cols-4 gap-5">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="leaf" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold mb-2">Meadow</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">Retail OS and POS compliance data flows into the Retail Inventory Tunnel for dispensary-grade accuracy.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="package" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold mb-2">Nabis</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">Wholesale marketplace and distribution data extends UIN with supplier-side inventory and pricing signals.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="clipboard-list" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold mb-2">Canix</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">ERP and compliance data connects production, cultivation, and regulatory events into the inventory graph.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal hover:-translate-y-1 transition">
+        <div class="mb-3 flex justify-center" aria-hidden="true"><i data-lucide="car" class="deck-icon deck-icon--card text-brand-primary"></i></div>
+        <h3 class="font-bold mb-2">Flower Co.</h3>
+        <p class="text-text-secondary text-sm leading-relaxed">Consumer delivery workflows bring fulfillment events and last-mile attribution back into the UIN data layer.</p>
+      </div>
+    </div>
+    <div class="mt-6 bg-glass-bg border border-glass-border rounded-2xl p-6 reveal">
+      <p class="text-xl text-text-secondary">Each integration adds a new source of inventory, fulfillment, or compliance signal to the network — and every new signal makes the UIN graph more defensible as a moat.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: MONETIZATION -->
+<div class="slide slide-12" data-slide="12">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;right:-65px;background:#00C2A8;opacity:.09"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-55px;left:-40px;background:#F97316;opacity:.07"></div>
+  </div>
+  <div class="content">
+    <div class="pill reveal">09 • Revenue</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-7 reveal">UIN creates multiple parallel revenue streams</h2>
+    <div class="bg-glass-bg border border-glass-border rounded-2xl p-7 reveal mb-6">
+      <div class="space-y-4">
+        <div class="grid grid-cols-[240px_1fr_80px] gap-4 items-center">
+          <div class="text-text-secondary">SaaS subscriptions (UIN access)</div>
+          <div class="bar-track"><div class="bar-fill bar-fill-teal" data-width="88"></div></div>
+          <div class="text-right text-accent-1 font-bold">88%</div>
+        </div>
+        <div class="grid grid-cols-[240px_1fr_80px] gap-4 items-center">
+          <div class="text-text-secondary">Marketplace commission</div>
+          <div class="bar-track"><div class="bar-fill bar-fill-orange" data-width="72"></div></div>
+          <div class="text-right text-accent-2 font-bold">72%</div>
+        </div>
+        <div class="grid grid-cols-[240px_1fr_80px] gap-4 items-center">
+          <div class="text-text-secondary">Print On Demand margin share</div>
+          <div class="bar-track"><div class="bar-fill bar-fill-teal" data-width="65"></div></div>
+          <div class="text-right text-accent-1 font-bold">65%</div>
+        </div>
+        <div class="grid grid-cols-[240px_1fr_80px] gap-4 items-center">
+          <div class="text-text-secondary">Data &amp; attribution premium tier</div>
+          <div class="bar-track"><div class="bar-fill bar-fill-orange" data-width="79"></div></div>
+          <div class="text-right text-accent-2 font-bold">79%</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-5 reveal">
+      <div class="bg-glass-bg border border-glass-border rounded-2xl p-5 text-center"><div class="text-4xl font-display stat-glow mb-1">3×</div><p class="text-text-secondary text-sm">more revenue surfaces than a standalone website product</p></div>
+      <div class="bg-glass-bg border border-glass-border rounded-2xl p-5 text-center"><div class="text-4xl font-display stat-glow mb-1">0</div><p class="text-text-secondary text-sm">fulfillment or inventory overhead on marketplace and POD channels</p></div>
+      <div class="bg-glass-bg border border-glass-border rounded-2xl p-5 text-center"><div class="text-4xl font-display stat-glow mb-1">∞</div><p class="text-text-secondary text-sm">data compounding value as the network adds operators and products</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: MOAT -->
+<div class="slide slide-13" data-slide="13">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:350px;height:350px;top:-70px;left:-55px;background:#00C2A8;opacity:.09"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-55px;right:-45px;background:#A78BFA;opacity:.07"></div>
+  </div>
+  <div class="content text-center">
+    <div class="pill reveal">10 • Defensibility</div>
+    <h2 class="font-display text-[clamp(2rem,4.3vw,3.2rem)] mt-4 mb-8 reveal">The network is the moat</h2>
+    <div class="grid grid-cols-3 gap-6">
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <div class="text-5xl stat-glow font-display mb-3">Data</div>
+        <p class="text-text-secondary text-lg">Every retailer, product, and transaction strengthens a proprietary inventory graph that generic tools cannot replicate.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <div class="text-5xl stat-glow font-display mb-3">Network</div>
+        <p class="text-text-secondary text-lg">More operators add supply to the marketplace. More supply attracts brand partners. More brands attract operators — a true two-sided effect.</p>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+        <div class="text-5xl stat-glow font-display mb-3">Lock-in</div>
+        <p class="text-text-secondary text-lg">Operators who sync POS, build their storefront, and launch commerce through UIN face high switching costs — every layer they activate increases dependency.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: CLOSING -->
+<div class="slide slide-14" data-slide="14">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:530px;height:530px;top:-120px;right:-110px;background:#00C2A8;opacity:.15"></div>
+    <div class="blob" style="width:330px;height:330px;bottom:-80px;left:-70px;background:#F97316;opacity:.13"></div>
+    <div class="blob" style="width:230px;height:230px;top:42%;left:14%;background:#A78BFA;opacity:.11"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content text-center">
+    <div class="mb-4 flex justify-center animate-[float_3s_ease-in-out_infinite] reveal" aria-hidden="true"><i data-lucide="globe" class="deck-icon deck-icon--hero text-brand-primary"></i></div>
+    <h2 class="font-display text-[clamp(2.6rem,5.2vw,4.8rem)] mb-5 bg-linear-to-br from-accent-1 via-accent-3 to-accent-2 bg-clip-text text-transparent reveal">One inventory graph for the entire ecosystem</h2>
+    <p class="text-[clamp(1rem,1.6vw,1.3rem)] text-text-secondary max-w-[900px] mx-auto reveal">The Unified Inventory Network is not a feature — it is the data spine that connects every layer of the JCS platform and turns fragmented retail operations into a compounding intelligence asset.</p>
+    <p class="mt-5 text-[0.82rem] tracking-[0.35em] uppercase text-text-muted reveal">Retail Tunnel • Network Marketplace • Print On Demand • NFT Phygital Layer</p>
+  </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" aria-label="Previous" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" aria-label="Next" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 14</span>
+</div>
+
+<script>
+let current=1;const total=document.querySelectorAll('.slide').length;const dotsContainer=document.getElementById('dots');const counter=document.getElementById('counter');
+for(let i=1;i<=total;i++){const dot=document.createElement('div');dot.className='dot'+(i===1?' active':'');dot.onclick=()=>goToSlide(i);dotsContainer.appendChild(dot)}
+function goToSlide(n){const prev=document.querySelector('.slide.active');const next=document.querySelector(`.slide[data-slide="${n}"]`);if(prev)prev.classList.remove('active');if(next){next.classList.add('active');animateSlide(next);if(window.initPitchDeckIcons)window.initPitchDeckIcons()}current=n;updateNav()}
+function changeSlide(dir){let n=current+dir;if(n<1)n=total;if(n>total)n=1;goToSlide(n)}
+function updateNav(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===current));counter.textContent=current+' / '+total}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();changeSlide(1)}if(e.key==='ArrowLeft'){e.preventDefault();changeSlide(-1)}});
+let tX=0;document.addEventListener('touchstart',e=>{tX=e.touches[0].clientX});document.addEventListener('touchend',e=>{const d=tX-e.changedTouches[0].clientX;if(Math.abs(d)>50)changeSlide(d>0?1:-1)});
+function animateSlide(slide){slide.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transition='none';el.style.opacity='0';el.style.transform='translateY(20px)';el.offsetHeight;const delay=i*.075;el.style.transition=`opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`;el.style.opacity='1';el.style.transform='translateY(0px)'});animateSlideEffects(slide)}
+function animateSlideEffects(slide){
+  slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar,i)=>{bar.classList.add('fill-init');bar.style.width='0%';bar.style.transition=`width 0.65s ease ${i*.11}s`;bar.offsetHeight;bar.style.width=bar.dataset.width+'%'});
+  slide.querySelectorAll('[data-count]:not(.counted)').forEach(el=>{el.classList.add('counted');const target=parseInt(el.dataset.count);const suffix=el.dataset.suffix||'',prefix=el.dataset.prefix||'';let cur=0;const step=target/40;const timer=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(timer)}el.textContent=prefix+Math.round(cur).toLocaleString()+suffix},30)});
+}
+document.addEventListener('mousemove',e=>{const s=document.querySelector('.mouse-spotlight');if(s)s.style.background=`radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(0,194,168,0.06), transparent 40%)`});
+(function(){let mx=window.innerWidth/2,my=window.innerHeight/2;const cx=window.innerWidth/2,cy=window.innerHeight/2;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});(function tick(){const ox=(mx-cx)/cx,oy=(my-cy)/cy;document.querySelectorAll('.deco-shape').forEach(s=>{const sp=parseFloat(s.dataset.speed)||.03;s.style.transform=`translate(${ox*sp*100}px,${oy*sp*100}px)`});requestAnimationFrame(tick)})()})();
+window.initParticles=function(canvas,options){if(!canvas)return;const ctx=canvas.getContext('2d');function resize(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight}resize();window.addEventListener('resize',resize);const interactive=options.interactive!==false;const count=options.count||(interactive?55:18);let mx=-1000,my=-1000;const particles=Array.from({length:count},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,size:Math.random()*2.5+.8,alpha:Math.random()*.35+.1}));if(interactive){canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});canvas.addEventListener('mouseleave',()=>{mx=-1000;my=-1000})}(function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{if(interactive){const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy)||1;if(dist<120){const force=(120-dist)/120*2;p.vx+=(dx/dist)*force*.1;p.vy+=(dy/dist)*force*.1}}p.vx*=.98;p.vy*=.98;p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`rgba(0,194,168,${p.alpha})`;ctx.fill()});requestAnimationFrame(animate)})()};
+document.querySelectorAll('.particle-canvas').forEach(c=>window.initParticles(c,{interactive:true,count:55}));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c=>window.initParticles(c,{interactive:false,count:18}));
+try{animateSlide(document.querySelector('.slide.active'))}catch(e){}
+</script>
+<script src="https://unpkg.com/lucide@0.487.0/dist/umd/lucide.min.js"></script>
+<script src="/pitch-deck-shared.js"></script>
+</body>
+</html>

@@ -1,205 +1,307 @@
-import { Children, isValidElement, useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import type { Components } from "react-markdown";
-import { ArchitectureDiagramsPage } from "./ArchitectureDiagramsPage";
-import { MermaidDiagram } from "./MermaidDiagram";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Sidebar } from "./components/Sidebar";
+import { DOCS } from "./content/docs";
+import { resolveTocRoute, type TocSubsection } from "./content/masterToc";
+import { readRouteFieldsFromLocationHash, serializeAppHash } from "./navigation/appHash";
+import {
+  coerceSidebarModeForViewport,
+  cycleSidebarMode,
+  isSidebarCollapsed,
+  isSidebarExpanded,
+  readSidebarMode,
+  sidebarModeShellClass,
+  type SidebarMode,
+  writeSidebarMode,
+} from "./navigation/sidebarMode";
 
-import ecosystemSource from "../../JCS Business Model Ecosystem.md?raw";
-import dictionarySource from "../../JCS Data Dictionary.md?raw";
-import rolloutSource from "../../JCS Phased Rollout Map.md?raw";
-
-type MarkdownDoc = {
-  kind: "markdown";
-  id: string;
-  title: string;
-  description: string;
-  source: string;
-};
-
-type ArchitectureDoc = {
-  kind: "architecture";
-  id: "architecture";
-  title: string;
-  description: string;
-};
-
-type DocNavItem = MarkdownDoc | ArchitectureDoc;
-
-type SidebarQuickLink = {
-  id: string;
-  title: string;
-  href: string;
-  imageSrc: string;
-  /** Height multiplier vs 2.75rem baseline; omit for 1 */
-  logoScale?: number;
-};
-
-const SIDEBAR_QUICK_LINKS: SidebarQuickLink[] = [
-  {
-    id: "cupr-os",
-    title: "CUPR.OS App",
-    href: "https://c-pros-217895678902.us-west1.run.app/",
-    imageSrc: "/cuproslogowhitev2.png",
-    logoScale: 1.25,
-  },
-  {
-    id: "lockbox-3d",
-    title: "LockBox 3D Model",
-    href: "https://cad.onshape.com/documents/b761ae51a9ef80fc0e63aa8a/w/d0bf62c7458d375effcc6ae3/e/354dda445d79e38c45fa7478?renderMode=0&uiState=69ff74a8cbc837332907248f",
-    imageSrc: "/CUPRBRANDLOGOWHITE.png",
-    logoScale: 1.2,
-  },
-  {
-    id: "budbook",
-    title: "BudBook App",
-    href: "https://budbook.base44.app",
-    imageSrc: "/BudBookLogoGradientBG.png",
-    logoScale: 1.3225,
-  },
-  {
-    id: "budbeat",
-    title: "BudBeat App",
-    href: "http://localhost:3002/budbeat-app",
-    imageSrc: "/BudBeatlogo.png",
-    logoScale: 1.15,
-  },
-];
-
-const DOCS: DocNavItem[] = [
-  {
-    kind: "architecture",
-    id: "architecture",
-    title: "Architecture diagrams",
-    description: "Ecosystem map, commerce spine, BudBook ER model, BudBeat bridge",
-  },
-  {
-    kind: "markdown",
-    id: "rollout",
-    title: "Phased rollout map",
-    description: "Loops, phases A–F, dependency graph, swimlanes",
-    source: rolloutSource,
-  },
-  {
-    kind: "markdown",
-    id: "dictionary",
-    title: "Data dictionary",
-    description: "Entities, fields, systems of record",
-    source: dictionarySource,
-  },
-  {
-    kind: "markdown",
-    id: "ecosystem",
-    title: "Business model ecosystem",
-    description: "Full narrative — brands, products, integrations",
-    source: ecosystemSource,
-  },
-];
-
-const markdownComponents: Components = {
-  table(props) {
-    const { children, ...rest } = props;
-    return (
-      <div className="table-scroll">
-        <table {...rest}>{children}</table>
-      </div>
-    );
-  },
-  pre({ children }) {
-    const nodes = Children.toArray(children);
-    if (
-      nodes.length === 1 &&
-      isValidElement(nodes[0]) &&
-      nodes[0].type === MermaidDiagram
-    ) {
-      return nodes[0];
-    }
-    return <pre>{children}</pre>;
-  },
-  code(props) {
-    const { className, children, ...rest } = props;
-    const match = /language-(\w+)/.exec(className ?? "");
-    const lang = match?.[1];
-    const code = String(children).replace(/\n$/, "");
-    const isInline = !className;
-
-    if (!isInline && lang === "mermaid") {
-      return <MermaidDiagram chart={code} />;
-    }
-
-    return (
-      <code className={className} {...rest}>
-        {children}
-      </code>
-    );
-  },
-};
-
-const SIDEBAR_STORAGE_KEY = "jcs-sidebar-open";
-
-function readSidebarOpen(): boolean {
-  try {
-    const v = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-    if (v === "0") return false;
-    if (v === "1") return true;
-  } catch {
-    /* ignore */
-  }
-  return true;
-}
+const ArchitectureDiagramsPage = lazy(() =>
+  import("./ArchitectureDiagramsPage").then((module) => ({ default: module.ArchitectureDiagramsPage })),
+);
+const DocumentView = lazy(() =>
+  import("./components/DocumentView").then((module) => ({ default: module.DocumentView })),
+);
+const SlideDecksPage = lazy(() =>
+  import("./SlideDecksPage").then((module) => ({ default: module.SlideDecksPage })),
+);
+const BrandPagesView = lazy(() =>
+  import("./BrandPagesView").then((module) => ({ default: module.BrandPagesView })),
+);
 
 const MOBILE_DRAWER_MQ = "(max-width: 900px)";
+
+type AppSelection = {
+  anchor: string | null;
+  diagramId: string | null;
+  docId: string;
+  revision: number;
+  sourceSubsectionId: string | null;
+  slidesBrandId: string | null;
+  slidesSectionId: string | null;
+  brandNavId: string | null;
+  brandPageKey: string | null;
+};
+
+const DEFAULT_SELECTION: AppSelection = {
+  anchor: null,
+  diagramId: null,
+  docId: DOCS[0].id,
+  revision: 0,
+  sourceSubsectionId: null,
+  slidesBrandId: null,
+  slidesSectionId: null,
+  brandNavId: null,
+  brandPageKey: null,
+};
+
+function initialSelectionFromHash(): AppSelection {
+  if (typeof window === "undefined") return DEFAULT_SELECTION;
+  const fields = readRouteFieldsFromLocationHash();
+  if (!fields) return DEFAULT_SELECTION;
+  return {
+    ...fields,
+    revision: 0,
+  };
+}
 
 function readNarrowDrawerUi(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia(MOBILE_DRAWER_MQ).matches;
 }
 
+function readInitialSidebarMode(): SidebarMode {
+  return coerceSidebarModeForViewport(readSidebarMode(), readNarrowDrawerUi());
+}
+
 export default function App() {
-  const [activeId, setActiveId] = useState(DOCS[0].id);
-  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const [selection, setSelection] = useState<AppSelection>(initialSelectionFromHash);
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>(readInitialSidebarMode);
   const [narrowDrawerUi, setNarrowDrawerUi] = useState(readNarrowDrawerUi);
   const mainRef = useRef<HTMLElement>(null);
+  const activeId = selection.docId;
   const doc = DOCS.find((d) => d.id === activeId) ?? DOCS[0];
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_DRAWER_MQ);
-    const sync = () => setNarrowDrawerUi(mq.matches);
+    const sync = () => {
+      const narrow = mq.matches;
+      setNarrowDrawerUi(narrow);
+      setSidebarMode((mode) => coerceSidebarModeForViewport(mode, narrow));
+    };
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarOpen ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-  }, [sidebarOpen]);
+    writeSidebarMode(sidebarMode);
+  }, [sidebarMode]);
 
   useEffect(() => {
-    if (!narrowDrawerUi || !sidebarOpen) return;
+    const next = serializeAppHash({
+      docId: selection.docId,
+      anchor: selection.anchor,
+      diagramId: selection.diagramId,
+      sourceSubsectionId: selection.sourceSubsectionId,
+      slidesBrandId: selection.slidesBrandId,
+      slidesSectionId: selection.slidesSectionId,
+      brandNavId: selection.brandNavId,
+      brandPageKey: selection.brandPageKey,
+    });
+    const current = window.location.hash.replace(/^#/, "");
+    if (current === next) return;
+    if (!next) {
+      const url = new URL(window.location.href);
+      history.replaceState(null, "", `${url.pathname}${url.search}`);
+      return;
+    }
+    // Real hash updates (not replaceState) so Back/Forward fire hashchange and match shared links.
+    window.location.hash = next;
+  }, [
+    selection.docId,
+    selection.anchor,
+    selection.diagramId,
+    selection.sourceSubsectionId,
+    selection.slidesBrandId,
+    selection.slidesSectionId,
+    selection.brandNavId,
+    selection.brandPageKey,
+  ]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setSelection((current) => {
+        const fields = readRouteFieldsFromLocationHash();
+        if (!fields) {
+          if (
+            current.docId === DEFAULT_SELECTION.docId &&
+            current.anchor === DEFAULT_SELECTION.anchor &&
+            current.diagramId === DEFAULT_SELECTION.diagramId &&
+            current.sourceSubsectionId === DEFAULT_SELECTION.sourceSubsectionId &&
+            current.slidesBrandId === DEFAULT_SELECTION.slidesBrandId &&
+            current.slidesSectionId === DEFAULT_SELECTION.slidesSectionId &&
+            current.brandNavId === DEFAULT_SELECTION.brandNavId &&
+            current.brandPageKey === DEFAULT_SELECTION.brandPageKey
+          ) {
+            return current;
+          }
+          return { ...DEFAULT_SELECTION, revision: current.revision + 1 };
+        }
+        if (
+          fields.docId === current.docId &&
+          fields.anchor === current.anchor &&
+          fields.diagramId === current.diagramId &&
+          fields.sourceSubsectionId === current.sourceSubsectionId &&
+          fields.slidesBrandId === current.slidesBrandId &&
+          fields.slidesSectionId === current.slidesSectionId &&
+          fields.brandNavId === current.brandNavId &&
+          fields.brandPageKey === current.brandPageKey
+        ) {
+          return current;
+        }
+        return { ...fields, revision: current.revision + 1 };
+      });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!narrowDrawerUi || !isSidebarExpanded(sidebarMode)) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [narrowDrawerUi, sidebarOpen]);
+  }, [narrowDrawerUi, sidebarMode]);
 
   const focusMain = () => {
     window.requestAnimationFrame(() => mainRef.current?.focus());
   };
 
+  const toggleSidebar = () => {
+    setSidebarMode((mode) => cycleSidebarMode(mode, narrowDrawerUi));
+  };
+
+  const closeSidebarForNav = () => {
+    if (narrowDrawerUi) setSidebarMode("collapsed");
+  };
+
+  const selectReferenceDoc = (docId: string, anchor?: string) => {
+    setSelection((current) => ({
+      anchor: anchor ?? null,
+      diagramId: null,
+      docId,
+      revision: current.revision + 1,
+      sourceSubsectionId: null,
+      slidesBrandId: null,
+      slidesSectionId: null,
+      brandNavId: null,
+      brandPageKey: null,
+    }));
+    if (narrowDrawerUi) setSidebarMode("collapsed");
+  };
+
+  const selectMasterAnchor = (anchor: string) => {
+    selectReferenceDoc("master", anchor);
+  };
+
+  const selectTocSubsection = (subsection: TocSubsection) => {
+    const routeTarget = resolveTocRoute(subsection);
+    setSelection((current) => ({
+      anchor: routeTarget.anchor ?? null,
+      diagramId: routeTarget.diagramId ?? null,
+      docId: routeTarget.docId,
+      revision: current.revision + 1,
+      sourceSubsectionId: subsection.id,
+      slidesBrandId: null,
+      slidesSectionId: null,
+      brandNavId: null,
+      brandPageKey: null,
+    }));
+    if (narrowDrawerUi) setSidebarMode("collapsed");
+  };
+
+  const selectArchitectureDiagramId = (diagramId: string) => {
+    setSelection((current) => ({
+      docId: "architecture",
+      diagramId,
+      anchor: null,
+      sourceSubsectionId: null,
+      slidesBrandId: null,
+      slidesSectionId: null,
+      brandNavId: null,
+      brandPageKey: null,
+      revision: current.revision + 1,
+    }));
+  };
+
+  const selectSlideSection = (brandId: string, sectionId: string) => {
+    setSelection((current) => ({
+      docId: "slide-decks",
+      anchor: null,
+      diagramId: null,
+      sourceSubsectionId: null,
+      slidesBrandId: brandId,
+      slidesSectionId: sectionId,
+      brandNavId: null,
+      brandPageKey: null,
+      revision: current.revision + 1,
+    }));
+    if (narrowDrawerUi) setSidebarMode("collapsed");
+  };
+
+  const selectBrandPage = (brandNavId: string, pageKey: string) => {
+    setSelection((current) => ({
+      docId: "brand-pages",
+      anchor: null,
+      diagramId: null,
+      sourceSubsectionId: null,
+      slidesBrandId: null,
+      slidesSectionId: null,
+      brandNavId,
+      brandPageKey: pageKey,
+      revision: current.revision + 1,
+    }));
+    if (narrowDrawerUi) setSidebarMode("collapsed");
+  };
+
+  const sidebarFooter =
+    doc.kind === "architecture" ? (
+      <>
+        Architecture view: use <strong>tabs</strong> or <strong>arrow keys</strong> on the tab strip; open{" "}
+        <strong>text outlines</strong> for non-visual access. Diagram <strong>Size</strong> (- / + or %) is
+        saved in this browser.
+      </>
+    ) : doc.kind === "slides-hub" ? (
+      <>
+        Slide decks: HTML pitch decks from <code>public/</code>, embedded below. Use{" "}
+        <strong>Open … in new tab</strong> for fullscreen outside the viewer.
+      </>
+    ) : doc.kind === "brand-hub" ? (
+      <>
+        Brand pages: per-brand <strong>intro</strong> and <strong>ecosystem context</strong> from the sidebar.
+        Expand a brand menu to switch between nested pages.
+      </>
+    ) : doc.kind === "master" ? (
+      <>
+        Master view: use the nested <strong>volume TOC</strong> to jump to sections. Source status, owner, and
+        traceability are generated from <code>masterToc.ts</code>.
+      </>
+    ) : (
+      <>
+        Diagrams in markdown use <strong>Size</strong> (- / + or %) to scale (saved in this browser).
+        Copy/Download exports the original Mermaid SVG. Refresh after editing <code>.md</code> files.
+      </>
+    );
+
   return (
     <>
-      {narrowDrawerUi && sidebarOpen ? (
+      {narrowDrawerUi && isSidebarExpanded(sidebarMode) ? (
         <button
           type="button"
           className="sidebar-backdrop"
           aria-label="Close navigation menu"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => setSidebarMode("collapsed")}
         />
       ) : null}
       <a
@@ -213,132 +315,87 @@ export default function App() {
         Skip to main content
       </a>
       <div
-        className={[
-          "shell",
-          sidebarOpen ? "" : "shell--sidebar-collapsed",
-          narrowDrawerUi ? "shell--drawer" : "",
-        ]
+        className={["shell", sidebarModeShellClass(sidebarMode), narrowDrawerUi ? "shell--drawer" : ""]
           .filter(Boolean)
           .join(" ")}
       >
-        <div className="sidebar-rail">
-          <aside
-            id="site-sidebar"
-            className="sidebar"
-            aria-label="Site navigation"
-            {...(!sidebarOpen ? { "aria-hidden": true } : {})}
-            {...(!sidebarOpen ? { inert: true as const } : {})}
-          >
-            <div className="sidebar__brand">
-              <span className="sidebar__logo" aria-hidden="true">
-                JCS
-              </span>
-              <div>
-                <h1>Ecosystem viewer</h1>
-                <p>Markdown + Mermaid on localhost</p>
-              </div>
-            </div>
-            <nav className="sidebar__nav" aria-label="Documents and diagrams">
-              {DOCS.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  className={`sidebar__link ${d.id === activeId ? "sidebar__link--active" : ""}`}
-                  aria-current={d.id === activeId ? "page" : undefined}
-                  onClick={() => {
-                    setActiveId(d.id);
-                    if (narrowDrawerUi) setSidebarOpen(false);
-                  }}
-                >
-                  <span className="sidebar__link-title">{d.title}</span>
-                  <span className="sidebar__link-desc">{d.description}</span>
-                </button>
-              ))}
-            </nav>
-            <div className="sidebar__grow" aria-hidden="true" />
-            <nav className="sidebar__quick-links" aria-label="Related products">
-              {SIDEBAR_QUICK_LINKS.map((link) => {
-                const logoScale = link.logoScale ?? 1;
-                const imgW = Math.round(120 * logoScale);
-                const imgH = Math.round(48 * logoScale);
-                return (
-                <a
-                  key={link.id}
-                  className="sidebar__quick-link"
-                  style={
-                    {
-                      "--qs-logo-scale": logoScale,
-                    } as CSSProperties
-                  }
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    if (narrowDrawerUi) setSidebarOpen(false);
-                  }}
-                >
-                  <span className="sidebar__quick-link__thumb">
-                    <img
-                      src={link.imageSrc}
-                      alt=""
-                      width={imgW}
-                      height={imgH}
-                      decoding="async"
-                    />
-                  </span>
-                  <span className="sidebar__quick-link__label">{link.title}</span>
-                </a>
-              );
-              })}
-            </nav>
-            <footer className="sidebar__footer">
-              {doc.kind === "architecture" ? (
-                <>
-                  Architecture view: use <strong>tabs</strong> or <strong>arrow keys</strong> on the tab strip;
-                  open <strong>text outlines</strong> for non-visual access. Diagram <strong>Size</strong> (− / +
-                  or %) is saved in this browser.
-                </>
-              ) : (
-                <>
-                  Diagrams in markdown use <strong>Size</strong> (− / + or %) to scale (saved in this browser).
-                  Copy/Download exports the original Mermaid SVG. Refresh after editing <code>.md</code> files.
-                </>
-              )}
-            </footer>
-          </aside>
-          <button
-            type="button"
-            className="sidebar-toggle-tab"
-            onClick={() => setSidebarOpen((o) => !o)}
-            aria-expanded={!!sidebarOpen}
-            aria-controls="site-sidebar"
-            title={sidebarOpen ? "Hide navigation panel" : "Show navigation panel"}
-          >
-            <span className="sidebar-toggle-tab__icon" aria-hidden="true">
-              {sidebarOpen ? "◀" : "▶"}
-            </span>
-            <span className="visually-hidden">
-              {sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
-            </span>
-          </button>
-        </div>
+        <Sidebar
+          docs={DOCS}
+          activeAnchor={doc.kind === "master" ? selection.anchor : null}
+          activeId={activeId}
+          activeTocSubsectionId={selection.sourceSubsectionId}
+          activeSlideBrandId={selection.slidesBrandId}
+          activeSlideSectionId={selection.slidesSectionId}
+          activeBrandNavId={selection.brandNavId}
+          activeBrandPageKey={selection.brandPageKey}
+          sidebarMode={sidebarMode}
+          narrowDrawerUi={narrowDrawerUi}
+          footer={sidebarFooter}
+          onSelectMasterAnchor={selectMasterAnchor}
+          onSelectReferenceDoc={selectReferenceDoc}
+          onSelectTocSubsection={selectTocSubsection}
+          onSelectSlideSection={selectSlideSection}
+          onSelectBrandPage={selectBrandPage}
+          onToggleSidebar={toggleSidebar}
+          onCloseSidebarForNav={closeSidebarForNav}
+        />
         <main
           ref={mainRef}
           id="main-content"
-          className="main"
+          className={[
+            "main",
+            narrowDrawerUi && isSidebarCollapsed(sidebarMode) ? "main--drawer-collapsed" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           tabIndex={-1}
         >
-          {doc.kind === "architecture" ? (
-            <div className="prose prose--wide">
-              <ArchitectureDiagramsPage />
-            </div>
-          ) : (
-            <article className="prose">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                {doc.source}
-              </ReactMarkdown>
-            </article>
-          )}
+          {narrowDrawerUi && isSidebarCollapsed(sidebarMode) ? (
+            <nav className="main__drawer-open-bar" aria-label="Site">
+              <button
+                type="button"
+                className="main__drawer-open-btn"
+                aria-controls="site-sidebar"
+                aria-label="Open navigation menu"
+                onClick={() => setSidebarMode("expanded")}
+              >
+                <span className="main__drawer-open-icon" aria-hidden="true">
+                  ☰
+                </span>
+                <span className="main__drawer-open-label">Menu</span>
+              </button>
+            </nav>
+          ) : null}
+          <Suspense fallback={<p className="doc-status">Loading document…</p>}>
+            {doc.kind === "architecture" ? (
+              <div className="prose prose--wide">
+                <ArchitectureDiagramsPage
+                  activeDiagramId={selection.diagramId}
+                  navigationRevision={selection.revision}
+                  onDiagramIdChange={selectArchitectureDiagramId}
+                />
+              </div>
+            ) : doc.kind === "slides-hub" ? (
+              <SlideDecksPage
+                key={`${selection.slidesBrandId}-${selection.slidesSectionId}`}
+                brandId={selection.slidesBrandId}
+                sectionId={selection.slidesSectionId}
+              />
+            ) : doc.kind === "brand-hub" ? (
+              <BrandPagesView
+                key={`${selection.brandNavId}-${selection.brandPageKey}`}
+                accordionId={selection.brandNavId}
+                pageKey={selection.brandPageKey}
+              />
+            ) : (
+              <DocumentView
+                key={doc.id}
+                doc={doc}
+                navigationRevision={selection.revision}
+                targetAnchor={selection.anchor}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
     </>

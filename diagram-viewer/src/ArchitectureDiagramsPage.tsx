@@ -1,19 +1,34 @@
-import { useCallback, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ARCHITECTURE_DIAGRAMS } from "./architecture/diagramSource";
 import { MermaidDiagram } from "./MermaidDiagram";
 
-export function ArchitectureDiagramsPage() {
+type Props = {
+  activeDiagramId?: string | null;
+  navigationRevision?: number;
+  /** Fired when the user picks a diagram tab (keeps URL hash in sync). */
+  onDiagramIdChange?: (diagramId: string) => void;
+};
+
+export function ArchitectureDiagramsPage({
+  activeDiagramId,
+  navigationRevision = 0,
+  onDiagramIdChange,
+}: Props) {
   const baseId = useId().replace(/:/g, "");
   const [active, setActive] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const selectTab = useCallback((next: number, moveFocus: boolean) => {
-    const clamped = Math.max(0, Math.min(ARCHITECTURE_DIAGRAMS.length - 1, next));
-    setActive(clamped);
-    if (moveFocus) {
-      queueMicrotask(() => tabRefs.current[clamped]?.focus());
-    }
-  }, []);
+  const selectTab = useCallback(
+    (next: number, moveFocus: boolean) => {
+      const clamped = Math.max(0, Math.min(ARCHITECTURE_DIAGRAMS.length - 1, next));
+      setActive(clamped);
+      onDiagramIdChange?.(ARCHITECTURE_DIAGRAMS[clamped].id);
+      if (moveFocus) {
+        queueMicrotask(() => tabRefs.current[clamped]?.focus());
+      }
+    },
+    [onDiagramIdChange],
+  );
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = ARCHITECTURE_DIAGRAMS.length - 1;
@@ -32,14 +47,38 @@ export function ArchitectureDiagramsPage() {
     }
   };
 
+  useEffect(() => {
+    if (!activeDiagramId) return;
+    const next = ARCHITECTURE_DIAGRAMS.findIndex((diagram) => diagram.id === activeDiagramId);
+    if (next < 0) return;
+
+    let focusFrame = 0;
+    const selectFrame = window.requestAnimationFrame(() => {
+      setActive(next);
+      focusFrame = window.requestAnimationFrame(() => {
+        document.getElementById(`panel-${activeDiagramId}`)?.focus();
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(selectFrame);
+      window.cancelAnimationFrame(focusFrame);
+    };
+  }, [activeDiagramId, navigationRevision]);
+
   return (
     <div className="architecture">
       <header className="architecture__hero">
-        <p className="architecture__eyebrow">Grounded in JCS Business Model Ecosystem</p>
-        <h1 id={`${baseId}-page-title`}>Architecture diagrams</h1>
+        <p className="architecture__eyebrow uin-pill">
+          Grounded in JCS Business Model Ecosystem and Phased Rollout Map (NFT module depth: JCS NFT
+          Infrastructure)
+        </p>
+        <h1 id={`${baseId}-page-title`}>Architecture Diagrams</h1>
         <p className="architecture__lede">
-          Interactive maps of how brands, data entities, inventory, and live sessions connect. Use the tab
-          strip or keyboard arrows to move between diagrams; expand each outline for a plain-language graph.
+          Interactive maps of brands, the commerce and intelligence spine (including CŪPR.OS ownership and
+          claim flows), BudBook data, and the BudBeat bridge. Phase sequencing and the dependency graph live
+          on the Phased rollout map document (section 4). Use the tab strip or keyboard arrows to move between
+          diagrams; expand each outline for a plain-language graph.
         </p>
       </header>
 

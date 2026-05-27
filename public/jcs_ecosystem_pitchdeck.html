@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>JCS Ecosystem — Seed Pitch Deck (May 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/pitch-deck-shared.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-primary: #14B8A6;
+      --color-bg: #18181B;
+      --color-bg-deep: #0F0F11;
+      --color-surface: #27272A;
+      --color-text: #FAFAFA;
+      --color-text-secondary: #D4D4D8;
+      --color-text-muted: #A1A1AA;
+      --color-accent-1: #F97316;
+      --color-accent-2: #14B8A6;
+      --color-accent-3: #FEF3C7;
+      --color-glass-bg: rgba(255,255,255,0.05);
+      --color-glass-border: rgba(255,255,255,0.08);
+      --color-vignette: rgba(0,0,0,0.45);
+      --font-display: 'Archivo Black', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #18181B; --color-text: #FAFAFA; --glow-color-rgb: 249,115,22; --color-glass-bg: rgba(255,255,255,0.05); --color-glass-border: rgba(255,255,255,0.08); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1180px; padding: clamp(1.5rem, 4vw, 4rem); }
+    .nav-controls { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: var(--color-glass-bg); backdrop-filter: blur(10px); padding: 10px 24px; border-radius: 40px; border: 1px solid var(--color-glass-border); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: var(--color-glass-bg); color: #F97316; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display:flex; align-items:center; justify-content:center; }
+    .slide-dots { display:flex; gap:8px; }
+    .slide-dots .dot { width:10px; height:10px; border-radius:50%; background: var(--color-glass-border); cursor:pointer; }
+    .slide-dots .dot.active { background:#F97316; transform:scale(1.25); }
+    .slide-counter { font-size:0.8rem; color:#A1A1AA; min-width:48px; text-align:center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    .gradient-mesh { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .blob { position:absolute; border-radius:50%; filter: blur(80px); animation: float-slow 12s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 16s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 19s ease-in-out infinite reverse; }
+    .blob:nth-child(4) { animation: float-drift 20s ease-in-out infinite reverse; }
+    @keyframes float-slow { 0%{transform:translate(0,0) scale(1)} 25%{transform:translate(60px,-40px) scale(1.12)} 50%{transform:translate(-30px,30px) scale(.92)} 75%{transform:translate(40px,20px) scale(1.06)} 100%{transform:translate(0,0) scale(1)} }
+    @keyframes float-drift { 0%{transform:translate(0,0) scale(1)} 33%{transform:translate(-50px,-60px) scale(1.15)} 66%{transform:translate(40px,30px) scale(.88)} 100%{transform:translate(0,0) scale(1)} }
+    @keyframes glow-pulse { 0%,100% { text-shadow: 0 0 18px rgba(249,115,22,.45), 0 0 42px rgba(249,115,22,.15);} 50% { text-shadow: 0 0 28px rgba(249,115,22,.75), 0 0 60px rgba(20,184,166,.2);} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    .slide::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-repeat:repeat; background-size:256px 256px; opacity:.03; mix-blend-mode:overlay; }
+    .slide::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.45) 100%); }
+    .text-glow { text-shadow: 0 0 20px rgba(249,115,22,.5), 0 0 40px rgba(249,115,22,.18); }
+    .stat-glow { animation: glow-pulse 3s ease-in-out infinite; }
+    .deco-shape { position:absolute; border-radius:9999px; opacity:.14; filter: blur(2px); z-index:1; pointer-events:none; }
+    .bar-track { width:100%; height:22px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; border:1px solid rgba(255,255,255,.07); }
+    .bar-fill { height:100%; width:0%; border-radius:999px; background: linear-gradient(90deg,#F97316,#14B8A6); }
+    .pill { display:inline-flex; align-items:center; gap:.5rem; padding:.45rem .9rem; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:#D4D4D8; }
+    .logo-hero { max-height: 92px; max-width: 260px; object-fit: contain; margin: 0 auto 1.25rem; animation: float 3s ease-in-out infinite; }
+    .jcs-slide-heading { text-align: center; width: 100%; margin-bottom: 0.5rem; }
+    .jcs-slide-heading__logo-wrap { display: flex; justify-content: center; align-items: center; margin-bottom: 1.25rem; }
+    .jcs-slide-heading__logo { height: 5rem; width: auto; max-width: min(520px, 88vw); object-fit: contain; opacity: 0.95; }
+    .jcs-slide-heading__logos-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem 2rem; margin-bottom: 1.25rem; }
+    .jcs-slide-heading__logos-row img { height: 5rem; width: auto; max-width: min(240px, 42vw); object-fit: contain; opacity: 0.95; }
+    .jcs-slide-heading .pill { margin-left: auto; margin-right: auto; }
+    .jcs-slide-heading h2 { text-align: center; }
+    .jcs-platform-layers { list-style: disc; padding-left: 1.35rem; margin: 0; display: flex; flex-direction: column; gap: 1rem; }
+    .jcs-platform-layers--compact { gap: 0.35rem; padding-left: 0.85rem; }
+    .jcs-platform-layers::marker, .jcs-platform-layer::marker { color: #F97316; }
+    .jcs-platform-layer { text-align: left; padding-left: 0.15rem; }
+    .jcs-platform-layer__heading { display: flex; justify-content: flex-start; align-items: center; margin: 0; padding: 0; }
+    .jcs-platform-layer__logo-slot { width: 14.94rem; height: 4.15rem; display: flex; align-items: center; justify-content: flex-start; flex-shrink: 0; }
+    .jcs-platform-layers--compact .jcs-platform-layer__logo-slot { width: 10.25rem; height: 2.85rem; }
+    .jcs-platform-layer__logo { display: block; max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; object-position: left center; opacity: 0.95; }
+    .jcs-platform-layer__desc { margin: 0.35rem 0 0 0; padding: 0; color: var(--color-text-secondary); font-size: 0.98rem; line-height: 1.55; text-align: left; }
+    .jcs-platform-layers--compact .jcs-platform-layer__desc { margin: 0.18rem 0 0 0; font-size: 0.8rem; line-height: 1.42; }
+    .slide-4 > .content { display: flex; flex-direction: column; max-height: 100%; min-height: 0; }
+    .slide-4 .grid { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+    .jcs-platform-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; padding: 1.25rem 1.5rem; }
+    .jcs-platform-panel__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 1rem; flex: 1 1 auto; min-height: 0; }
+    .jcs-platform-panel__title { grid-column: 2; grid-row: 1; margin: 0; text-align: right; line-height: 1.15; align-self: start; }
+    .jcs-platform-panel .jcs-platform-layers { grid-column: 1; grid-row: 1; align-self: stretch; height: 100%; margin: 0; justify-content: space-evenly; }
+    .jcs-platform-panel .jcs-platform-layers--compact { padding-left: 0.85rem; gap: 0.45rem; }
+    .jcs-deck-view-btn { flex-shrink: 0; align-self: flex-end; margin-top: auto; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.75rem; border: 1px solid rgba(249, 115, 22, 0.35); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: #d4d4d8; font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; cursor: zoom-in; transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+    .jcs-deck-view-btn:hover, .jcs-deck-view-btn:focus-visible { border-color: rgba(249, 115, 22, 0.55); background: rgba(249, 115, 22, 0.1); box-shadow: 0 0 14px rgba(249, 115, 22, 0.16); outline: none; }
+    .jcs-deck-view-btn:focus-visible { outline: 2px solid rgba(249, 115, 22, 0.65); outline-offset: 2px; }
+    .jcs-uin-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; padding: 1.25rem 1.5rem; }
+    .jcs-uin-panel__header { flex-shrink: 0; min-height: 2.75rem; display: flex; align-items: flex-start; margin: 0 0 0.65rem; }
+    .jcs-uin-panel__title { margin: 0; line-height: 1.15; }
+    .jcs-uin-panel__text { flex-shrink: 0; font-size: clamp(0.9rem, 1.2vw, 1.05rem); line-height: 1.5; margin-bottom: 0; }
+    .slide-9 > .content { display: flex; flex-direction: column; max-height: 100%; min-height: 0; }
+    .slide-9 .jcs-revenue-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 44%); align-items: start; column-gap: 1.25rem; flex-shrink: 0; margin-bottom: 1rem; }
+    .slide-9 .jcs-slide-heading { text-align: left; width: 100%; margin-bottom: 0; }
+    .slide-9 .jcs-slide-heading .pill { margin-left: 0; margin-right: auto; }
+    .slide-9 .jcs-slide-heading h2 { text-align: left; margin-bottom: 0; font-size: clamp(1.31rem, 2.625vw, 2.1rem); line-height: 1.15; }
+    .slide-9 .jcs-revenue-stack { display: flex; flex-direction: column; justify-self: end; width: 100%; padding: 0.6rem 0.7rem 0.5rem; margin: 0; }
+    .slide-9 .jcs-revenue-stack .deck-uin-graph { margin: 0; gap: 0.3rem; }
+    .slide-9 .jcs-revenue-stack .deck-uin-graph__frame { min-height: 7.5rem; max-height: min(26vh, 220px); width: 100%; background: rgba(255, 255, 255, 0.96); border-color: rgba(255, 255, 255, 0.14); }
+    .slide-9 .jcs-revenue-stack .deck-uin-graph__frame:hover,
+    .slide-9 .jcs-revenue-stack .deck-uin-graph__frame:focus-visible { border-color: rgba(249, 115, 22, 0.5); box-shadow: 0 0 20px rgba(249, 115, 22, 0.18); }
+    .slide-9 .jcs-revenue-stack .deck-uin-graph__frame:focus-visible { outline-color: rgba(249, 115, 22, 0.65); }
+    .slide-9 .jcs-revenue-stack .deck-uin-graph__caption { justify-content: flex-end; }
+    .slide-9 .jcs-revenue-cards { flex: 1 1 auto; min-height: 0; align-content: start; align-items: stretch; }
+    .slide-9 .jcs-revenue-card { display: flex; flex-direction: column; padding: 1.35rem 1.5rem; overflow: hidden; transition: padding 0.28s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+    .slide-9 .jcs-revenue-card:hover,
+    .slide-9 .jcs-revenue-card:focus-within { padding-top: 1.05rem; padding-bottom: 1.55rem; border-color: rgba(249, 115, 22, 0.28); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); transform: translateY(-2px); }
+    .slide-9 .jcs-revenue-card__head { display: flex; flex-direction: column; align-items: flex-start; }
+    .slide-9 .jcs-revenue-card__logo-wrap { max-height: 0; opacity: 0; overflow: hidden; margin: 0; transition: max-height 0.32s ease, opacity 0.26s ease, margin-bottom 0.28s ease; }
+    .slide-9 .jcs-revenue-card__logo { display: block; height: 2.35rem; width: auto; max-width: 100%; object-fit: contain; object-position: left center; opacity: 0.95; }
+    .slide-9 .jcs-revenue-card:hover .jcs-revenue-card__logo-wrap,
+    .slide-9 .jcs-revenue-card:focus-within .jcs-revenue-card__logo-wrap { max-height: 2.75rem; opacity: 1; margin-bottom: 0.55rem; }
+    .slide-9 .jcs-revenue-card__title { margin: 0 0 0.5rem; font-weight: 700; transition: margin 0.25s ease; }
+    .slide-9 .jcs-revenue-card:hover .jcs-revenue-card__title,
+    .slide-9 .jcs-revenue-card:focus-within .jcs-revenue-card__title { margin-bottom: 0.45rem; }
+    .slide-9 .jcs-revenue-card__text { margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.55; }
+    @media (prefers-reduced-motion: reduce) {
+      .slide-9 .jcs-revenue-card,
+      .slide-9 .jcs-revenue-card__logo-wrap,
+      .slide-9 .jcs-revenue-card__title { transition-duration: 0.01ms; }
+    }
+    .particle-canvas, .particle-canvas-ambient { position:absolute; inset:0; z-index:1; }
+    .mouse-spotlight { position:fixed; inset:0; z-index:99; pointer-events:none; }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="deck">
+
+  <div class="slide slide-1 active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-120px;right:-120px;background:#F97316;opacity:.16"></div>
+      <div class="blob" style="width:320px;height:320px;bottom:-60px;left:-80px;background:#14B8A6;opacity:.14"></div>
+      <div class="blob" style="width:230px;height:230px;top:40%;left:14%;background:#FEF3C7;opacity:.11"></div>
+      <div class="blob" style="width:180px;height:180px;top:8%;left:42%;background:#F97316;opacity:.09"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content text-center">
+      <div class="mb-4 flex justify-center animate-[float_3s_ease-in-out_infinite]" aria-hidden="true"><i data-lucide="leaf" class="deck-icon deck-icon--hero text-brand-primary"></i></div>
+      <h1 class="font-display text-[clamp(2.7rem,6vw,5.4rem)] tracking-tight mb-4 bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent reveal">JCS Ecosystem</h1>
+      <p class="text-[clamp(1rem,1.7vw,1.4rem)] text-text-secondary max-w-[900px] mx-auto reveal">The compliance-native operating system, consumer network, media layer, and phygital commerce stack for cannabis and smoke accessory retail.</p>
+      <p class="mt-5 text-[0.85rem] tracking-[0.35em] uppercase text-text-muted reveal">Seed Stage Pitch Deck • May 2026 • Raising Capital to Scale the Category OS</p>
+    </div>
+  </div>
+
+  <div class="slide slide-2" data-slide="2">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#F97316;opacity:.08"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-50px;left:-40px;background:#14B8A6;opacity:.07"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.03" style="width:180px;height:180px;top:14%;right:14%;background:rgba(249,115,22,.12)"></div>
+    <div class="deco-shape" data-speed="0.05" style="width:120px;height:120px;bottom:18%;left:10%;background:rgba(20,184,166,.12)"></div>
+    <div class="content">
+      <header class="jcs-slide-heading">
+        <div class="jcs-slide-heading__logos-row reveal">
+          <img src="/cuproslogowhitev2.png" alt="CŪPR.OS" decoding="async">
+          <img src="/CUPRBRANDLOGOWHITE.png" alt="CŪPR" decoding="async">
+          <img src="/BudBookLogoGradientBG.png" alt="BudBook" decoding="async">
+          <img src="/BudBeatlogo.png" alt="BudBeat" decoding="async">
+        </div>
+        <div class="pill reveal">01 • Thesis</div>
+        <h2 class="font-display text-[clamp(2rem,4vw,3.2rem)] mt-4 mb-5 reveal">One ecosystem, four revenue surfaces</h2>
+      </header>
+      <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal hover:-translate-y-1 transition">
+          <h3 class="text-accent-1 text-xl font-bold mb-3">What JCS is</h3>
+          <p class="text-lg text-text-secondary leading-relaxed">JCS is a vertically integrated cannabis-industry platform ecosystem built around four connected brands: CŪPR.OS for B2B SaaS, CŪPR hardware, BudBook as the consumer journal and network, and BudBeat as the live media layer.</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal hover:-translate-y-1 transition">
+          <h3 class="text-accent-2 text-xl font-bold mb-3">Why it matters</h3>
+          <p class="text-lg text-text-secondary leading-relaxed">Each layer generates standalone revenue, while partner retailers, consumer identity, content, and owned hardware reinforce each other as a compounding flywheel.</p>
+        </div>
+      </div>
+      <div class="mt-8 bg-glass-bg border border-glass-border rounded-2xl p-7 reveal">
+        <p class="text-2xl text-glow font-bold">Core insight: The multi-billion dollar cannabis retail market lacks a unified growth, compliance, audience, and ownership stack. We are building the connective tissue.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-3" data-slide="3">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-60px;left:-50px;background:#14B8A6;opacity:.08"></div>
+      <div class="blob" style="width:240px;height:240px;bottom:-60px;right:-50px;background:#F97316;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <div class="pill reveal">02 • Problem</div>
+      <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">Fragmentation &amp; Regulation Destroy Retailer Growth</h2>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="puzzle" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-3">Disconnected Tools (The &ldquo;Franken-Stack&rdquo;)</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Retailers juggle generic POS systems (Square, Shopify) carrying high de-platforming risks, and fragmented niche software (Dutchie, Springbig, Alpine IQ) that fail to talk to each other.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="scale" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-3">Regulated Marketing &amp; Compliance Risks</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Cannabis operators face strict federal mandates (PACT Act, T21), state-by-state ad restrictions, and persistent &ldquo;de-banking&rdquo; from mainstream financial institutions, making digital marketing a minefield.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="trending-down" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-3">No Owned Audience</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Stores rarely retain first-party customer identity. Every sale starts from zero, and product brands lose downstream visibility of who actually buys and uses their product.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-4" data-slide="4">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-80px;right:-70px;background:#F97316;opacity:.08"></div>
+      <div class="blob" style="width:250px;height:250px;bottom:-70px;left:-50px;background:#FEF3C7;opacity:.07"></div>
+    </div>
+    <canvas class="particle-canvas-ambient"></canvas>
+    <div class="content">
+      <div class="pill reveal">03 • Architecture</div>
+      <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">The Ecosystem Flywheel &amp; Unified Commerce Spine</h2>
+      <div class="grid grid-cols-2 gap-6 items-stretch">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-platform-panel">
+          <div class="jcs-platform-panel__main">
+            <ul class="jcs-platform-layers jcs-platform-layers--compact">
+              <li class="jcs-platform-layer reveal">
+                <div class="jcs-platform-layer__heading">
+                  <span class="jcs-platform-layer__logo-slot"><img src="/cuproslogowhitev2.png" class="jcs-platform-layer__logo" alt="CŪPR.OS" decoding="async"></span>
+                </div>
+                <p class="jcs-platform-layer__desc">Powers retailer sites, ads, compliance workflows, and multi-channel discoverability.</p>
+              </li>
+              <li class="jcs-platform-layer reveal">
+                <div class="jcs-platform-layer__heading">
+                  <span class="jcs-platform-layer__logo-slot"><img src="/BudBookLogoGradientBG.png" class="jcs-platform-layer__logo" alt="BudBook" decoding="async"></span>
+                </div>
+                <p class="jcs-platform-layer__desc">Captures consumer preferences, journals, reviews, and Web3 identity.</p>
+              </li>
+              <li class="jcs-platform-layer reveal">
+                <div class="jcs-platform-layer__heading">
+                  <span class="jcs-platform-layer__logo-slot"><img src="/CUPRBRANDLOGOWHITE.png" class="jcs-platform-layer__logo" alt="CŪPR Hardware" decoding="async"></span>
+                </div>
+                <p class="jcs-platform-layer__desc">Seeds the ecosystem with physical products like the patent-pending LockBox utility bong, tied to user ownership.</p>
+              </li>
+              <li class="jcs-platform-layer reveal">
+                <div class="jcs-platform-layer__heading">
+                  <span class="jcs-platform-layer__logo-slot"><img src="/BudBeatlogo.png" class="jcs-platform-layer__logo" alt="BudBeat" decoding="async"></span>
+                </div>
+                <p class="jcs-platform-layer__desc">Drives creator-led live engagement, proprietary audio experiences, and commerce events.</p>
+              </li>
+            </ul>
+            <h3 class="text-accent-1 text-2xl font-bold jcs-platform-panel__title">Platform layers</h3>
+          </div>
+          <button
+            type="button"
+            class="jcs-deck-view-btn reveal"
+            data-deck-lightbox
+            data-deck-lightbox-src="/JCSFlywheel.png"
+            data-deck-lightbox-alt="JCS compounding flywheel: phygital data and commerce loop"
+            aria-label="Click to view Flywheel full size"
+          >
+            <i data-lucide="maximize-2" class="deck-icon deck-icon--inline" aria-hidden="true"></i>
+            Click to view Flywheel
+          </button>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-uin-panel">
+          <header class="jcs-uin-panel__header">
+            <h3 class="text-accent-2 text-2xl font-bold jcs-uin-panel__title">The Connecting Spine: Unified Inventory Network (UIN)</h3>
+          </header>
+          <p class="text-lg text-text-secondary leading-relaxed jcs-uin-panel__text">The UIN sits at the center, enabling a decentralized, zero-overhead affiliate retail network. It links CŪPR generic smokeware, partner store cross-listings, and custom print-on-demand merchandise directly to digital curators and retail storefronts.</p>
+          <figure class="deck-uin-graph reveal">
+            <button
+              type="button"
+              class="deck-uin-graph__frame"
+              data-deck-lightbox
+              data-deck-lightbox-src="/uingraphv1.png"
+              data-deck-lightbox-alt="Unified Inventory Network connecting spine architecture diagram"
+              aria-label="View UIN architecture diagram full size"
+            >
+              <img
+                src="/uingraphv1.png"
+                alt="Unified Inventory Network connecting spine architecture diagram"
+                width="2752"
+                height="1536"
+                decoding="async"
+                loading="lazy"
+              >
+            </button>
+            <figcaption class="deck-uin-graph__caption">
+              <i data-lucide="maximize-2" class="deck-icon deck-icon--inline" aria-hidden="true"></i>
+              Click to view full size
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-5" data-slide="5">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:330px;height:330px;top:-70px;right:-70px;background:#14B8A6;opacity:.08"></div>
+      <div class="blob" style="width:240px;height:240px;bottom:-60px;left:-50px;background:#F97316;opacity:.07"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.02" style="width:160px;height:160px;top:16%;left:8%;background:rgba(254,243,199,.12)"></div>
+    <div class="content">
+      <header class="jcs-slide-heading">
+        <div class="jcs-slide-heading__logo-wrap reveal">
+          <img src="/cuproslogowhitev2.png" class="jcs-slide-heading__logo" alt="CŪPR.OS" decoding="async">
+        </div>
+        <div class="pill reveal">04 • B2B Spine</div>
+        <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">CŪPR.OS: Monetizing the Operator Layer First</h2>
+      </header>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="monitor" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">Core product</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">A compliance-native CMS and Hub-and-Spoke channel integrator. Retailers manage their digital footprint across Google Business, Yelp, Leafly, Weedmaps, Dutchie, and TikTok from a single dashboard, guarded by our Compliance-Trained AI Studio.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="credit-card" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">Revenue model</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Recurring SaaS subscriptions, setup/onboarding fees, targeted CŪPR ad services, and transaction-linked monetization via the Unified Inventory Network (UIN).</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="brain" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">Strategic role</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">This is the land-and-expand wedge. By solving immediate compliance and integration pain points, retailers pay first, generate data first, and seamlessly connect their inventory to the rest of the network.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-6" data-slide="6">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-80px;left:-60px;background:#F97316;opacity:.08"></div>
+      <div class="blob" style="width:280px;height:280px;bottom:-70px;right:-50px;background:#14B8A6;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <header class="jcs-slide-heading">
+        <div class="jcs-slide-heading__logo-wrap reveal">
+          <img src="/BudBookLogoGradientBG.png" class="jcs-slide-heading__logo" alt="BudBook" decoding="async">
+        </div>
+        <div class="pill reveal">05 • Consumer Network</div>
+        <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">BudBook: The Owned Audience &amp; Identity Layer</h2>
+      </header>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+          <h3 class="text-accent-2 text-xl font-bold mb-4">User value</h3>
+          <ul class="space-y-3 text-[0.98rem] text-text-secondary leading-relaxed">
+            <li>Journal strains, log physiological effects, and build profile-level preference history.</li>
+            <li><strong class="text-text">BudBook Plus+:</strong> A ring-fenced, decentralized P2P exchange to trade authenticated physical accessories and digital assets.</li>
+            <li><strong class="text-text">NFT Loyalty Layer:</strong> Earn programmable rewards, token-gated discounts, and VIP event access.</li>
+          </ul>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+          <h3 class="text-accent-1 text-xl font-bold mb-4">Business role</h3>
+          <ul class="space-y-3 text-[0.98rem] text-text-secondary leading-relaxed">
+            <li>Transforms anonymous retail traffic into a &ldquo;Blockchain-Associated&rdquo; first-party data moat.</li>
+            <li>Monetizes through tiered <strong class="text-text">BudBook Pro</strong> subscriptions (Creator, Partner, Enterprise) allowing digital curation and UIN storefront creation.</li>
+            <li>Increases B2B switching costs because customer identity and loyalty remain locked inside the JCS ecosystem.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-7" data-slide="7">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:#FEF3C7;opacity:.08"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-50px;left:-40px;background:#F97316;opacity:.07"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.04" style="width:150px;height:150px;top:12%;right:9%;background:rgba(20,184,166,.12)"></div>
+    <div class="content">
+      <header class="jcs-slide-heading">
+        <div class="jcs-slide-heading__logo-wrap reveal">
+          <img src="/CUPRBRANDLOGOWHITE.png" class="jcs-slide-heading__logo" alt="CŪPR" decoding="async">
+        </div>
+        <div class="pill reveal">06 • Physical Layer</div>
+        <h2 class="font-display text-[clamp(1.6rem,3.2vw,2.6rem)] mt-4 mb-8 reveal">CŪPR Hardware: Turning Products into Recurring Touchpoints</h2>
+      </header>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="package" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">Physical SKU revenue</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Direct margins from proprietary hardware (LockBox), odor-proof stash bags, and generic U.S.-manufactured borosilicate accessories distributed through the UIN wholesale/affiliate network.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="lock" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">The &ldquo;Phygital&rdquo; ownership layer</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">High-value physical items are minted with verifiable NFT &ldquo;digital twins&rdquo; at the point of manufacture (utilizing Thirdweb, Pinata, and Base/Polygon).</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal hover:-translate-y-1 transition"><div class="mb-4 flex justify-center" aria-hidden="true"><i data-lucide="refresh-cw" class="deck-icon deck-icon--card text-brand-primary"></i></div><h3 class="font-bold text-xl mb-2">Retention loop</h3><p class="text-text-secondary text-[0.95rem] leading-relaxed">Authenticating a physical product forces wallet integration, converting a one-time physical purchase into a re-marketable digital event and onboarding the user into the BudBook tracking ecosystem.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-8" data-slide="8">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:350px;height:350px;top:-70px;left:-60px;background:#14B8A6;opacity:.08"></div>
+      <div class="blob" style="width:250px;height:250px;bottom:-60px;right:-50px;background:#F97316;opacity:.07"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content">
+      <header class="jcs-slide-heading">
+        <div class="jcs-slide-heading__logo-wrap reveal">
+          <img src="/BudBeatlogo.png" class="jcs-slide-heading__logo" alt="BudBeat" decoding="async">
+        </div>
+        <div class="pill reveal">07 • Media Layer</div>
+        <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">BudBeat: Supplying Culture, Creators, and Live Commerce</h2>
+      </header>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+          <h3 class="text-accent-1 text-xl font-bold mb-4">Engagement engine</h3>
+          <p class="text-lg text-text-secondary leading-relaxed">BudBeat extends the ecosystem into pure attention. It is a standalone live video performance platform optimized for real-time collaborative musical cyphers, featuring <strong class="text-text">proprietary audio mixing</strong> tailored for multimedia group sessions.</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal">
+          <h3 class="text-accent-2 text-xl font-bold mb-4">Monetization paths</h3>
+          <p class="text-lg text-text-secondary leading-relaxed">BudBook Pro Enterprise brands can sponsor token-gated VIP cyphers. Access requires specific NFTs (like a CŪPR Membership or LockBox certificate), turning live events into high-value commerce and loyalty hooks.</p>
+        </div>
+      </div>
+      <div class="mt-8 bg-glass-bg border border-glass-border rounded-2xl p-7 reveal">
+        <p class="text-xl text-text-secondary">BudBeat is the cultural amplification layer that makes the ecosystem sticky after SaaS and consumer identity are established.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-9" data-slide="9">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:330px;height:330px;top:-60px;right:-60px;background:#F97316;opacity:.08"></div>
+      <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:#14B8A6;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <div class="jcs-revenue-hero">
+        <header class="jcs-slide-heading">
+          <div class="pill reveal">08 • Revenue</div>
+          <h2 class="font-display mt-4 reveal">Four-Layer Revenue Stack &amp; Target Economics</h2>
+        </header>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-revenue-stack">
+          <figure class="deck-uin-graph reveal">
+            <button
+              type="button"
+              class="deck-uin-graph__frame"
+              data-deck-lightbox
+              data-deck-lightbox-src="/JCS_Hybrid_Revenue_Stack_Overview.png"
+              data-deck-lightbox-alt="JCS hybrid revenue stack: diversified value capture pyramid"
+              aria-label="View hybrid revenue stack diagram full size"
+            >
+              <img
+                src="/JCS_Hybrid_Revenue_Stack_Overview.png"
+                alt="JCS hybrid revenue stack: diversified value capture pyramid"
+                decoding="async"
+                loading="lazy"
+              >
+            </button>
+            <figcaption class="deck-uin-graph__caption">
+              <i data-lucide="maximize-2" class="deck-icon deck-icon--inline" aria-hidden="true"></i>
+              Click to view full size
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-5 jcs-revenue-cards">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-revenue-card" tabindex="0">
+          <div class="jcs-revenue-card__head">
+            <div class="jcs-revenue-card__logo-wrap" aria-hidden="true">
+              <img src="/cuproslogowhitev2.png" class="jcs-revenue-card__logo" alt="" decoding="async">
+            </div>
+            <h3 class="jcs-revenue-card__title">SaaS (CŪPR.OS)</h3>
+          </div>
+          <p class="jcs-revenue-card__text">Subscriptions ($15&ndash;$150/mo), premium enterprise modules, managed marketing, and analytics services.</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-revenue-card" tabindex="0">
+          <div class="jcs-revenue-card__head">
+            <div class="jcs-revenue-card__logo-wrap" aria-hidden="true">
+              <img src="/CUPRBRANDLOGOWHITE.png" class="jcs-revenue-card__logo" alt="" decoding="async">
+            </div>
+            <h3 class="jcs-revenue-card__title">Commerce (CŪPR &amp; UIN)</h3>
+          </div>
+          <p class="jcs-revenue-card__text">Hardware gross margins, print-on-demand fulfillment, accessory wholesale, and B2B affiliate commission cuts (10&ndash;15% platform take-rate).</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-revenue-card" tabindex="0">
+          <div class="jcs-revenue-card__head">
+            <div class="jcs-revenue-card__logo-wrap" aria-hidden="true">
+              <img src="/BudBookLogoGradientBG.png" class="jcs-revenue-card__logo" alt="" decoding="async">
+            </div>
+            <h3 class="jcs-revenue-card__title">Audience (BudBook)</h3>
+          </div>
+          <p class="jcs-revenue-card__text">BudBook Plus+ consumer subscriptions, secondary market smart-contract royalties (1&ndash;5% per P2P transaction).</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl reveal jcs-revenue-card" tabindex="0">
+          <div class="jcs-revenue-card__head">
+            <div class="jcs-revenue-card__logo-wrap" aria-hidden="true">
+              <img src="/BudBeatlogo.png" class="jcs-revenue-card__logo" alt="" decoding="async">
+            </div>
+            <h3 class="jcs-revenue-card__title">Media (BudBeat)</h3>
+          </div>
+          <p class="jcs-revenue-card__text">Live event sponsorships, token-gated brand campaign packages, and targeted CŪPR Ads.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-10" data-slide="10">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-70px;left:-60px;background:#FEF3C7;opacity:.08"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-50px;right:-40px;background:#14B8A6;opacity:.07"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.03" style="width:160px;height:160px;bottom:15%;right:12%;background:rgba(249,115,22,.13)"></div>
+    <div class="content">
+      <div class="pill reveal">09 • Go-to-Market</div>
+      <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.8rem)] mt-4 mb-8 reveal">Phased Sequencing &amp; Key Milestones</h2>
+      <div class="space-y-4 max-w-[1050px]">
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-5 reveal"><h3 class="font-bold text-lg mb-1">Phase 1: Win Operators (Months 1&ndash;6)</h3><p class="text-text-secondary"><em class="text-accent-3 not-italic">Milestone: 100+ Partner Retailers.</em> Deploy CŪPR.OS into dispensaries and smoke shops. Leverage API integrations with partners like Canix and Nabis for warm inbound leads based on compliance needs.</p></div>
+        <div class="bg-glass-bg border-l-4 border-accent-2 rounded-r-2xl p-5 reveal"><h3 class="font-bold text-lg mb-1">Phase 2: Capture Consumers (Months 6&ndash;12)</h3><p class="text-text-secondary"><em class="text-accent-3 not-italic">Milestone: 50k+ Active BudBook Wallets.</em> Use partner retail traffic, printed quarterly journals (Scan-to-Save), and viral NFT sweepstakes to onboard consumers into BudBook.</p></div>
+        <div class="bg-glass-bg border-l-4 border-amber-100 rounded-r-2xl p-5 reveal"><h3 class="font-bold text-lg mb-1">Phase 3: Layer Hardware &amp; Commerce (Months 12&ndash;18)</h3><p class="text-text-secondary"><em class="text-accent-3 not-italic">Milestone: $1M+ GMV through UIN.</em> Push CŪPR LockBox and generic smokeware through the established UIN affiliate channels; activate the BudBook Plus+ P2P marketplace.</p></div>
+        <div class="bg-glass-bg border-l-4 border-accent-1 rounded-r-2xl p-5 reveal"><h3 class="font-bold text-lg mb-1">Phase 4: Scale Media Monetization (Months 18+)</h3><p class="text-text-secondary"><em class="text-accent-3 not-italic">Milestone: Weekly Token-Gated Brand Events.</em> Activate BudBeat live sessions, monetizing the massive, verified first-party audience through brand sponsorships and creator tools.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-11" data-slide="11">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:#F97316;opacity:.09"></div>
+      <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:#14B8A6;opacity:.07"></div>
+    </div>
+    <div class="content text-center">
+      <div class="pill reveal">10 • Why it wins</div>
+      <h2 class="font-display text-[clamp(1.6rem,3.2vw,2.6rem)] mt-4 mb-8 reveal">The First-Party Data Moat &amp; Unbreakable Lock-In</h2>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-3xl stat-glow font-display mb-3 text-accent-1">Data Moat</div><p class="text-text-secondary text-[0.98rem] leading-relaxed">Traditional cannabis ads are blocked by Google/Meta. Our on-chain NFT activity and BudBook session logs generate a pseudonymous, tamper-proof, fully compliant first-party data moat for hyper-targeted advertising.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-3xl stat-glow font-display mb-3 text-accent-2">Compounding Margin</div><p class="text-text-secondary text-[0.98rem] leading-relaxed">We capture value at the B2B software layer, the physical manufacturing layer, the affiliate transaction layer, and the secondary P2P resale layer&mdash;drastically raising LTV.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-8 reveal"><div class="text-3xl stat-glow font-display mb-3 text-accent-3">Ecosystem Lock-in</div><p class="text-text-secondary text-[0.98rem] leading-relaxed">For retailers, ripping out CŪPR.OS means losing multi-channel compliance guardrails and UIN inventory. For consumers, leaving BudBook means abandoning verifiable digital assets, session history, and social network.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-12" data-slide="12">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-100px;right:-100px;background:#14B8A6;opacity:.15"></div>
+      <div class="blob" style="width:300px;height:300px;bottom:-80px;left:-60px;background:#F97316;opacity:.13"></div>
+      <div class="blob" style="width:220px;height:220px;top:42%;left:16%;background:#FEF3C7;opacity:.11"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content text-center">
+      <div class="mb-4 flex justify-center animate-[float_3s_ease-in-out_infinite] reveal" aria-hidden="true"><i data-lucide="rocket" class="deck-icon deck-icon--hero text-brand-primary"></i></div>
+      <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] mb-4 bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent reveal">Build the category OS</h2>
+      <p class="text-[clamp(1rem,1.6vw,1.3rem)] text-text-secondary max-w-[860px] mx-auto reveal">JCS is designed to become the infrastructure, audience network, product layer, and media engine for regulated cannabis retail.</p>
+      <p class="mt-5 text-[0.85rem] tracking-[0.35em] uppercase text-text-muted reveal">CŪPR.OS • CŪPR • BudBook • BudBeat</p>
+      <div class="mt-10 bg-glass-bg border border-glass-border rounded-2xl p-8 max-w-[720px] mx-auto reveal">
+        <h3 class="font-display text-2xl mb-3 text-accent-1">Join the Ecosystem</h3>
+        <p class="text-lg text-text-secondary mb-2"><strong class="text-text">Seeking Lead Investor for Seed Round</strong></p>
+        <p class="text-text-secondary">Contact: [Founder Name] | <a href="mailto:founders@jcs-ecosystem.com" class="text-accent-2 hover:underline">founders@jcs-ecosystem.com</a></p>
+        <p class="mt-4 text-sm text-text-muted italic">Scan to experience the BudBook digital twin demo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" aria-label="Previous slide" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" aria-label="Next slide" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 12</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) {
+  const prev = document.querySelector('.slide.active');
+  const next = document.querySelector(`.slide[data-slide="${n}"]`);
+  if (prev) prev.classList.remove('active');
+  if (next) { next.classList.add('active'); animateSlide(next); if (window.initPitchDeckIcons) window.initPitchDeckIcons(); }
+  current = n; updateNav();
+}
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current)); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight;
+    const delay = i * 0.08;
+    el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`;
+    el.style.opacity = '1'; el.style.transform = 'translateY(0px)';
+  });
+  animateSlideEffects(slide);
+}
+function animateSlideEffects(slide) {
+  slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => {
+    bar.classList.add('fill-init');
+    bar.style.width = '0%'; bar.style.transition = `width 0.6s ease ${i * 0.1}s`; bar.offsetHeight; bar.style.width = bar.dataset.width + '%';
+  });
+}
+document.addEventListener('mousemove', (e) => {
+  const spotlight = document.querySelector('.mouse-spotlight');
+  if (spotlight) spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(249,115,22,0.06), transparent 40%)`;
+});
+(function() {
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  (function tick() {
+    const ox = (mouseX - cx) / cx, oy = (mouseY - cy) / cy;
+    document.querySelectorAll('.deco-shape').forEach(shape => {
+      const speed = parseFloat(shape.dataset.speed) || 0.03;
+      shape.style.transform = `translate(${ox * speed * 100}px, ${oy * speed * 100}px)`;
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+window.initParticles = function(canvas, options) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const interactive = options.interactive !== false;
+  const count = options.count || (interactive ? 55 : 18);
+  let mx = -1000, my = -1000;
+  const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, size: Math.random() * 2.5 + 0.8, alpha: Math.random() * 0.35 + 0.1 }));
+  if (interactive) {
+    canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; });
+    canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+  }
+  (function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      if (interactive) {
+        const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < 120) { const force = (120 - dist) / 120 * 2; p.vx += (dx / dist) * force * 0.1; p.vy += (dy / dist) * force * 0.1; }
+      }
+      p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(249,115,22,${p.alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  })();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+<script src="https://unpkg.com/lucide@0.487.0/dist/umd/lucide.min.js"></script>
+<script src="/pitch-deck-shared.js"></script>
+</body>
+</html>

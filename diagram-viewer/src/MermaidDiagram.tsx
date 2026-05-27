@@ -1,6 +1,6 @@
-import mermaid from "mermaid";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import type mermaidModule from "mermaid";
 
 const ZOOM_STORAGE_KEY = "jcs-diagram-zoom";
 const ZOOM_LEVELS = [0.85, 1, 1.25, 1.5, 1.75, 2, 2.25] as const;
@@ -10,7 +10,7 @@ type ZoomLevel = (typeof ZOOM_LEVELS)[number];
 function nearestZoomLevel(z: number): ZoomLevel {
   return ZOOM_LEVELS.reduce<ZoomLevel>(
     (best, curr) => (Math.abs(curr - z) < Math.abs(best - z) ? curr : best),
-    ZOOM_LEVELS[0]
+    ZOOM_LEVELS[0],
   );
 }
 
@@ -19,7 +19,7 @@ let initialized = false;
 /**
  * Global defaults only — each diagram can override via %%{init: ...}%% in the source.
  */
-function ensureMermaid() {
+function ensureMermaid(mermaid: typeof mermaidModule) {
   if (initialized) return;
   mermaid.initialize({
     startOnLoad: false,
@@ -29,33 +29,28 @@ function ensureMermaid() {
   initialized = true;
 }
 
-/** Display-only wrapper: raw SVG string for copy/download stays unchanged in ref. */
-function shadowDisplayMarkup(rawSvg: string): string {
-  return `
-<style>
-  /*
-   * Presentation only — does not modify the copied/downloaded SVG string.
-   * Mermaid often emits small intrinsic widths; filling the column improves readability (WCAG).
-   */
-  :host {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  svg {
-    display: block;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-  }
-  /* Edge labels + foreignObject text: improve contrast vs thin default strokes */
-  svg .edgeLabel,
-  svg .edgeLabel p {
-    font-weight: 500;
-  }
-</style>
-${rawSvg}`;
+const SHADOW_DISPLAY_CSS = `
+/*
+ * Presentation only — does not modify the copied/downloaded SVG string.
+ * Mermaid often emits small intrinsic widths; filling the column improves readability (WCAG).
+ */
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
 }
+svg {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+/* Edge labels + foreignObject text: improve contrast vs thin default strokes */
+svg .edgeLabel,
+svg .edgeLabel p {
+  font-weight: 500;
+}
+`;
 
 type Props = {
   chart: string;
@@ -83,13 +78,14 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
   const svgSourceRef = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [svgReady, setSvgReady] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [zoom, setZoom] = useState<ZoomLevel>(readStoredZoom);
 
   useLayoutEffect(() => {
-    ensureMermaid();
     let cancelled = false;
     const run = async () => {
       setError(null);
+      setStatusMessage(null);
       setSvgReady(false);
       svgSourceRef.current = null;
 
@@ -99,6 +95,8 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
       }
 
       try {
+        const { default: mermaid } = await import("mermaid");
+        ensureMermaid(mermaid);
         const { svg } = await mermaid.render(`mm-${reactId}`, chart.trim());
         if (cancelled) return;
         svgSourceRef.current = svg;
@@ -110,7 +108,11 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
         if (!shadow) {
           shadow = host.attachShadow({ mode: "open" });
         }
-        shadow.innerHTML = shadowDisplayMarkup(svg);
+        const style = document.createElement("style");
+        style.textContent = SHADOW_DISPLAY_CSS;
+        const template = document.createElement("template");
+        template.innerHTML = svg;
+        shadow.replaceChildren(style, template.content.cloneNode(true));
         setSvgReady(true);
       } catch (e) {
         if (!cancelled) {
@@ -144,7 +146,12 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
   const copySvg = async () => {
     const raw = svgSourceRef.current;
     if (!raw) return;
-    await navigator.clipboard.writeText(raw);
+    try {
+      await navigator.clipboard.writeText(raw);
+      setStatusMessage("SVG source copied.");
+    } catch (e) {
+      setStatusMessage(e instanceof Error ? `Copy failed: ${e.message}` : "Copy failed.");
+    }
   };
 
   const downloadSvg = () => {
@@ -156,8 +163,12 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
     a.href = url;
     const safeBase = (exportBasename ?? reactId).replace(/[^\w.-]+/g, "-");
     a.download = `jcs-${safeBase}.svg`;
+    a.style.display = "none";
+    document.body.append(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setStatusMessage("SVG download started.");
   };
 
   if (error) {
@@ -218,17 +229,17 @@ export function MermaidDiagram({ chart, labelledBy, describedBy, exportBasename 
           </button>
         </div>
 
-        <button
-          type="button"
-          className="diagram__btn"
-          disabled={!svgReady}
-          onClick={() => void copySvg()}
-        >
+        <button type="button" className="diagram__btn" disabled={!svgReady} onClick={() => void copySvg()}>
           Copy SVG source
         </button>
         <button type="button" className="diagram__btn" disabled={!svgReady} onClick={downloadSvg}>
           Download .svg
         </button>
+        {statusMessage ? (
+          <span className="diagram__status" role="status">
+            {statusMessage}
+          </span>
+        ) : null}
       </div>
 
       <div className="diagram__viewport">

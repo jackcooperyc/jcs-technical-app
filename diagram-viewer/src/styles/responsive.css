@@ -1,0 +1,197 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Narrow viewports: overlay drawer + full-width content (class shell--drawer from App) */
+@media (max-width: 900px) {
+  .shell--drawer {
+    min-height: 100dvh;
+  }
+
+  .shell--drawer .sidebar-rail {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 110;
+    width: min(18rem, 88vw);
+    max-width: min(18rem, 88vw);
+    flex: none;
+    padding-top: env(safe-area-inset-top);
+    transform: translateX(0);
+    transition: transform 0.28s ease;
+  }
+
+  .shell--drawer.shell--sidebar-collapsed .sidebar-rail {
+    flex-basis: auto;
+    max-height: none;
+    width: min(18rem, 88vw);
+    max-width: min(18rem, 88vw);
+    transform: translateX(-105%);
+    overflow: visible;
+  }
+
+  .shell--drawer .sidebar {
+    height: 100%;
+    min-height: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: none;
+    min-width: 0;
+    width: 100%;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .shell--drawer .sidebar__primary-toc-menu {
+    max-height: min(36dvh, 20rem);
+  }
+
+  /* Drawer open: keep the tab fully inside the rail so it is never clipped off-screen */
+  .shell--drawer.shell--sidebar-expanded:not(.shell--sidebar-collapsed) .sidebar-toggle-tab,
+  .shell--drawer:not(.shell--sidebar-collapsed) .sidebar-toggle-tab {
+    top: max(0.65rem, env(safe-area-inset-top, 0px));
+    right: max(0.5rem, env(safe-area-inset-right, 0px));
+    left: auto;
+    transform: none;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .shell--drawer.shell--sidebar-collapsed .sidebar-toggle-tab {
+    position: fixed;
+    left: max(0.75rem, env(safe-area-inset-left, 0px));
+    top: max(0.75rem, env(safe-area-inset-top, 0px));
+    right: auto;
+    transform: none;
+    z-index: 125;
+  }
+
+  .shell--drawer .main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-height: none;
+    min-height: 100dvh;
+    padding-top: max(0.5rem, calc(env(safe-area-inset-top) + 3.1rem));
+    padding-left: max(0.65rem, env(safe-area-inset-left));
+    padding-right: max(0.65rem, env(safe-area-inset-right));
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  /* Room for sticky Menu bar instead of only the floating seam tab */
+  .shell--drawer.shell--sidebar-collapsed .main.main--drawer-collapsed {
+    padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+  }
+
+  .shell--drawer:not(.shell--sidebar-collapsed) .main,
+  .shell--drawer.shell--sidebar-expanded .main {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  .prose,
+  .prose--wide {
+    max-width: 100%;
+    padding-left: max(0.65rem, env(safe-area-inset-left));
+    padding-right: max(0.65rem, env(safe-area-inset-right));
+    padding-top: 0.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .prose h1 {
+    font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+  }
+
+  .prose h2 {
+    font-size: clamp(1.1rem, 3.8vw, 1.25rem);
+  }
+
+  .architecture__hero h1 {
+    font-size: clamp(1.45rem, 5vw, 1.85rem);
+  }
+
+  .architecture__tabs-wrap {
+    margin: 0 -0.35rem;
+    padding-left: max(0.15rem, env(safe-area-inset-left));
+    padding-right: max(0.15rem, env(safe-area-inset-right));
+  }
+
+  .architecture__tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .architecture__tab {
+    flex: 0 0 min(16.25rem, 82vw);
+    scroll-snap-align: start;
+    min-height: auto;
+  }
+
+  .diagram__viewport {
+    min-height: min(42vh, 22rem);
+    max-height: min(75dvh, 900px);
+    padding: 0.85rem 0.85rem 1.1rem;
+  }
+
+  .diagram__toolbar {
+    gap: 0.5rem 0.65rem;
+    padding: 0.55rem 0.65rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .diagram__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .diagram__zoom {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .diagram__btn {
+    width: 100%;
+  }
+}
+
+/* Minimized rail is desktop-only; narrow viewports coerce to expanded/collapsed in App state */
+@media (max-width: 900px) {
+  .shell--drawer.shell--sidebar-minimized .sidebar-rail {
+    width: min(18rem, 88vw);
+    max-width: min(18rem, 88vw);
+  }
+
+  .shell--drawer.shell--sidebar-minimized .sidebar {
+    min-width: 0;
+    padding: 1.2rem 1rem;
+  }
+
+  .shell--drawer.shell--sidebar-minimized .sidebar__utility-top,
+  .shell--drawer.shell--sidebar-minimized .sidebar__utility-bottom,
+  .shell--drawer.shell--sidebar-minimized .sidebar__library-section,
+  .shell--drawer.shell--sidebar-minimized .sidebar__footer,
+  .shell--drawer.shell--sidebar-minimized .sidebar__grow {
+    display: revert;
+  }
+
+  .shell--drawer.shell--sidebar-minimized .sidebar__brand-accordions {
+    padding: 0.75rem 0.2rem 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+}

@@ -1,0 +1,109 @@
+/**
+ * UIN pitch deck design system — canonical tokens + shared primitives.
+ * Source: public/uin_pitch.html
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --uin-bg-deep: #07090d;
+  --uin-bg-base: #0d1117;
+  --uin-bg-panel: #161b22;
+  --uin-bg-elevated: #1c2128;
+  --uin-bg-glass: rgba(255, 255, 255, 0.04);
+  --uin-border: rgba(255, 255, 255, 0.08);
+  --uin-border-glass: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --uin-text: #f0f6fc;
+  --uin-text-secondary: #c9d1d9;
+  --uin-text-muted: #8b949e;
+
+  /* Accents */
+  --uin-accent-primary: #00c2a8;
+  --uin-accent-secondary: #f97316;
+  --uin-accent-tertiary: #a78bfa;
+  --uin-accent-muted: rgba(0, 194, 168, 0.15);
+  --uin-glow-teal: rgba(0, 194, 168, 0.55);
+
+  /* Brand accordion accents (preserve distinct identities) */
+  --brand-accent-cupros: #00c2a8;
+  --brand-accent-cupr: #f97316;
+  --brand-accent-budbook: #6abf5e;
+  --brand-accent-budbeat: #ff006e;
+  --brand-glow-cupros: rgba(0, 194, 168, 0.35);
+  --brand-glow-cupr: rgba(249, 115, 22, 0.35);
+  --brand-glow-budbook: rgba(106, 191, 94, 0.35);
+  --brand-glow-budbeat: rgba(255, 0, 110, 0.35);
+  --brand-accent-gradient-budbeat: linear-gradient(90deg, #ff006e, #3a86ff, #ffbe0b);
+
+  /* Typography */
+  --font-display: "Archivo Black", "DM Sans", system-ui, sans-serif;
+  --font: "DM Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --radius: 12px;
+  --radius-lg: 16px;
+
+  /* Noise texture (from UIN deck) */
+  --uin-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+
+  /* Legacy aliases (consumed across stylesheets) */
+  --bg-deep: var(--uin-bg-deep);
+  --bg-panel: var(--uin-bg-panel);
+  --bg-elevated: var(--uin-bg-elevated);
+  --border: var(--uin-border);
+  --text: var(--uin-text);
+  --muted: var(--uin-text-muted);
+  --accent: var(--uin-accent-primary);
+  --accent-muted: var(--uin-accent-muted);
+}
+
+/* --- Primitives --- */
+
+.uin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(0, 194, 168, 0.1);
+  border: 1px solid rgba(0, 194, 168, 0.2);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--uin-accent-primary);
+  font-weight: 600;
+}
+
+.uin-pill--warning {
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.28);
+  color: var(--uin-accent-secondary);
+}
+
+.uin-glass-card {
+  background: var(--uin-bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--uin-border-glass);
+  border-radius: var(--radius-lg);
+}
+
+.uin-glass-card--accent-left {
+  border-left: 4px solid var(--uin-accent-primary);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+.uin-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: rgba(0, 194, 168, 0.15);
+  border: 1px solid rgba(0, 194, 168, 0.3);
+  color: var(--uin-accent-primary);
+}

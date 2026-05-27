@@ -16,6 +16,7 @@ npm-debug.log*
 !.env.example
 
 # Editor & OS
+*.code-workspace
 .DS_Store
 Thumbs.db
 *.swp
