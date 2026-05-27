@@ -1,3 +1,4 @@
+import { resolveAppLink } from "./appLinks";
 import { getSlideDeckSection, SLIDE_DECK_BRANDS } from "./slideDecks";
 
 export type SidebarEcosystemLink = {
@@ -87,7 +88,7 @@ export const SIDEBAR_BRAND_ACCORDIONS: SidebarBrandAccordion[] = [
     label: "BudBook",
     externalLink: {
       label: "BudBook App",
-      href: "https://budbook.base44.app",
+      href: resolveAppLink("budbook"),
     },
     imageSrc: "/BudBookLogoGradientBG.png",
     logoScale: 1.3225,
@@ -98,7 +99,7 @@ export const SIDEBAR_BRAND_ACCORDIONS: SidebarBrandAccordion[] = [
     label: "BudBeat",
     externalLink: {
       label: "BudBeat App",
-      href: "https://arch-investors-hurricane-contributor.trycloudflare.com/budbeat-app",
+      href: resolveAppLink("budbeat"),
     },
     imageSrc: "/BudBeatlogo.png",
     logoScale: 1.15,

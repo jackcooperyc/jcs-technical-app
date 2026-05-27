@@ -20,6 +20,20 @@ npm ci
 npm run dev
 ```
 
+Open [http://localhost:5173](http://localhost:5173). Port **5173** is pinned in `diagram-viewer/vite.config.ts` (`strictPort: true`) so this viewer does not collide with other local tools on **3000**.
+
+### Local sibling apps
+
+When `npm run dev` is running, sidebar links for **BudBook** and **BudBeat** automatically point at localhost. Start the sibling repos in separate terminals:
+
+| App | Repo | Command | Local URL |
+|-----|------|---------|-----------|
+| JCS viewer (this repo) | [jcs-technical-app](https://github.com/jackcooperyc/jcs-technical-app) | `cd diagram-viewer && npm run dev` | [http://localhost:5173](http://localhost:5173) |
+| BudBook | [budbook-app](https://github.com/jackcooperyc/budbook-app) | `npm run dev` | [http://localhost:3010/budbook-app/?mock=1](http://localhost:3010/budbook-app/?mock=1) |
+| BudBeat | [budbeat-app](https://github.com/jackcooperyc/budbeat-app) | `npm run dev` | [http://localhost:3002/budbeat-app](http://localhost:3002/budbeat-app) |
+
+Production builds keep the deployed BudBook / BudBeat URLs; only the Vite dev server swaps in localhost links (`diagram-viewer/src/config/appLinks.ts`).
+
 Useful commands:
 
 - `npm run build` - Type-check and build the static viewer.
